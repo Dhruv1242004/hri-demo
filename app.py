@@ -227,10 +227,15 @@ with study:
             ("fig8_conflicting_evidence.png", "Conflicting evidence (wrong first answer)"),
             ("fig9_llm_vs_template.png", "LLM vs template questions"),
             ("fig10_seed_variation.png", "Learned policy over 5 learning seeds")]
+    packed = os.path.join(RES, "figures_b64.json")      # figures packed as text (used by the hosted demo)
+    packed = json.load(open(packed)) if os.path.exists(packed) else {}
     for f, cap in figs:
         p = os.path.join(FIG, f)
         if os.path.exists(p):
             st.subheader(cap); st.image(p, width="stretch")
+        elif f in packed:
+            import base64
+            st.subheader(cap); st.image(base64.b64decode(packed[f]), width="stretch")
     st.subheader("Summary table")
     s = pd.read_csv(os.path.join(RES, "main_summary.csv"))
     c1, c2, c3 = st.columns(3)
