@@ -22,6 +22,7 @@ from waa.episode import run_episode
 from waa.policies import MDPPolicy, MyopicVOI, ThresholdIG, MotionOnly, RandomQuestion, AskWhich, Oracle
 from waa.questions import template_set, build_llm_set
 from waa.llm import get_response, generate_live, GROQ_MODELS
+from waa.interactive import LiveEpisode
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ROOT, "experiments"))
@@ -114,8 +115,8 @@ def live_panel(lay):
             rows.append({"question": t, "LLM says yes for": ", ".join(map(str, said)),
                          "actually yes for": ", ".join(map(str, true)), "grounded": "✓" if said == true else "✗"})
         st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
-        st.caption("The robot reasons with the LLM's labels; the simulated person answers from the real scene, "
-                   "so a ✗ question can mislead the robot.")
+        st.caption("The robot reasons with the LLM's labels; the person (you, or the simulated person) answers "
+                   "from the real scene, so a ✗ question can mislead the robot.")
         return qs
     return qsets()["LLM questions"][lay.seed]
 
@@ -171,7 +172,7 @@ def draw(lay, goal, trace, k):
 st.title("HRI DEMO")
 st.caption("**Watch, Ask, or Act?** A robot infers which of 10 look-alike objects a person wants from their movement and yes/no answers, "
            "and decides each step whether to watch, ask, or fetch. COSC 6397 Human-Robot Interaction project.")
-play, sim, comp = st.tabs(["Play", "Python simulator", "Compare policies"])
+sim, play, comp = st.tabs(["Python simulator", "Play (browser version)", "Compare policies"])
 
 with play:
     st.markdown("Click an object to set the goal and an empty cell to set the start. Switch **Who plays the person** to "
@@ -184,16 +185,22 @@ with play:
         st.warning("web/index.html is missing: run `python web/export_data.py . && python web/build.py`.")
 
 with sim:
-    st.markdown("Runs **one episode with the project's Python code** (`waa.episode.run_episode`) and replays it.")
+    who = st.radio("Who plays the person", ["You (live)", "Simulated person (automatic)"], horizontal=True,
+                   help="You: walk with the arrow buttons and answer the robot's questions yourself. "
+                        "Simulated: the project's model of a person walks and answers (10% of answers wrong).")
+    live_mode = who.startswith("You")
+    st.markdown("Runs the project's Python code step by step: **you** are the person." if live_mode else
+                "Runs **one episode with the project's Python code** (`waa.episode.run_episode`) and replays it.")
     c1, c2, c3, c4 = st.columns(4)
     li = c1.selectbox("Layout (unseen test layouts)", range(20), format_func=lambda i: f"Layout {i + 1}")
     lay = layouts()[li]
-    goal = c1.selectbox("Person's goal", range(10), index=3, format_func=lambda g: f"{g}: {desc(lay, g)}")
-    pol_name = c2.selectbox("Robot's policy", POLS)
+    goal = c1.selectbox("Your goal (secret from the robot)" if live_mode else "Person's goal", range(10), index=3,
+                        format_func=lambda g: f"{g}: {desc(lay, g)}")
+    pol_name = c2.selectbox("Robot's policy", POLS[:6] if live_mode else POLS)
     qsrc = c2.radio("Question source", list(qsets()) + [LIVE], horizontal=True)
-    beta = c3.select_slider("Predictability β", BETAS, value=2.0)
-    eps = c3.select_slider("Answer error rate ε", EPSS, value=0.1)
-    c = c4.select_slider("Interruption cost c", CS, value=1.0)
+    beta = c3.select_slider("Predictability β" + (" (robot's model of you)" if live_mode else ""), BETAS, value=2.0)
+    eps = c3.select_slider("Answer error rate ε" + (" (robot's model of you)" if live_mode else ""), EPSS, value=0.1)
+    c = c4.select_slider("Interruption cost c", CS, value=0.5 if live_mode else 1.0)
     seed = c4.number_input("Random seed", 0, 10 ** 6, 7)
     free = [(r, cc) for r in range(GRID) for cc in range(GRID)
             if lay.free[r, cc] and (r, cc) not in [tuple(o) for o in lay.objects]]
@@ -203,32 +210,96 @@ with sim:
     else:
         start = st.selectbox("Start cell (row, column)", free, index=len(free) - 1)
     qset = live_panel(lay) if qsrc == LIVE else qsets()[qsrc][lay.seed]
-    if st.button("Run episode", type="primary"):
-        res = run_episode(make_policy(pol_name, beta, eps, c), lay, goal, tuple(start), beta=beta, eps=eps, c=c,
-                          seed=int(seed), trace=True, qset=qset)
-        st.session_state.ep = dict(res=res, li=li, goal=goal)
-    if "ep" in st.session_state:
-        E = st.session_state.ep; res, lay_e = E["res"], layouts()[E["li"]]
-        m = st.columns(5)
-        m[0].metric("Outcome", res["outcome"]); m[1].metric("Reward", f"{res['reward']:.1f}")
-        m[2].metric("Steps", res["steps"]); m[3].metric("Questions", res["questions"])
-        m[4].metric("Final belief in goal", f"{res['b_true']:.2f}")
-        tr = res["trace"]
-        if tr:
-            k = st.slider("Step", 0, len(tr) - 1, len(tr) - 1)
-            s = tr[k]
-            line = f"**t = {s['t']}: {s['action'].upper()}**"
-            if s["action"] == "ask":
-                line += f" · “{s.get('qtext', '')}” → {'yes' if s['answer'] else 'no'}"
-            st.markdown(line)
-            st.pyplot(draw(lay_e, E["goal"], tr, k), clear_figure=True)
-            st.dataframe(pd.DataFrame([{"t": x["t"], "action": x["action"], "question": x.get("qtext", ""),
-                                        "answer": ("yes" if x["answer"] else "no") if "answer" in x else "",
-                                        "top guess": desc(lay_e, int(np.argmax(x["b"]))),
-                                        "belief in goal": round(float(x["b"][E["goal"]]), 3)} for x in tr]),
-                         hide_index=True, width="stretch")
+
+    if live_mode:
+        if st.button("Start a new episode", type="primary"):
+            st.session_state.you = dict(ep=LiveEpisode(make_policy(pol_name, beta, eps, c), lay, goal, tuple(start),
+                                                       beta=beta, eps=eps, c=c, qset=qset, seed=int(seed)),
+                                        li=li, goal=goal)
+        Y = st.session_state.get("you")
+        if Y is None:
+            st.info("Pick your goal above (the robot can't see it), then press **Start a new episode**. "
+                    "Walk with the arrow buttons; when the robot asks, answer Yes or No, truthfully or not.")
         else:
-            st.info("This policy has no step-by-step trace (it acts immediately).")
+            ep, lay_y = Y["ep"], layouts()[Y["li"]]
+            left, right = st.columns([3, 2])
+            with right:
+                last = ep.log[-1]
+                if ep.pending is not None:
+                    st.markdown(f"#### The robot asks: “{ep.pending['qtext']}”")
+                    b1, b2 = st.columns(2)
+                    b1.button("Yes", type="primary", width="stretch", on_click=ep.answer, args=(True,), key="ans_yes")
+                    b2.button("No", width="stretch", on_click=ep.answer, args=(False,), key="ans_no")
+                    st.caption(f"Your goal: {desc(lay_y, Y['goal'])}. Answer truthfully, or lie to test the robot.")
+                elif ep.done:
+                    msg = {"correct": f"✅ The robot fetched the **{desc(lay_y, ep.fetched)}**: your object.",
+                           "wrong": f"❌ The robot fetched the **{desc(lay_y, ep.fetched)}**, but you wanted the "
+                                    f"**{desc(lay_y, Y['goal'])}**.",
+                           "late": "⏱️ You reached your object before the robot helped: too late."}[ep.outcome]
+                    st.markdown(f"#### {msg}")
+                    st.caption("Press **Start a new episode** to play again.")
+                else:
+                    did = {"start": "The robot is watching. Take your first step.",
+                           "watch": "The robot **watched** your last step.",
+                           "ask": "The robot asked a question (see the log)."}.get(last["action"], "")
+                    st.markdown(did)
+                    st.markdown("**Walk one step:**")
+                    r1 = st.columns(3)
+                    r1[1].button("↑", width="stretch", on_click=ep.move, args=(0,), disabled=not ep.can_move(0), key="mv_u")
+                    r2 = st.columns(3)
+                    r2[0].button("←", width="stretch", on_click=ep.move, args=(2,), disabled=not ep.can_move(2), key="mv_l")
+                    r2[1].button("↓", width="stretch", on_click=ep.move, args=(1,), disabled=not ep.can_move(1), key="mv_d")
+                    r2[2].button("→", width="stretch", on_click=ep.move, args=(3,), disabled=not ep.can_move(3), key="mv_r")
+                m = st.columns(3)
+                m[0].metric("Step", ep.steps if ep.done else ep.t)
+                m[1].metric("Questions", ep.n_questions)
+                m[2].metric("Reward", f"{ep.reward:.1f}")
+            with left:
+                pic = [dict(cell=p, b=ep.belief.b, action="watch") for p in ep.path]
+                if ep.fetched is not None:
+                    pic[-1]["action"] = "act"
+                st.pyplot(draw(lay_y, Y["goal"], pic, len(pic) - 1), clear_figure=True)
+            rows = [{"t": e["t"], "robot": e["action"], "you moved": e.get("move", ""),
+                     "question": e.get("qtext", ""),
+                     "your answer": ("yes" if e["answer"] else "no") if "answer" in e else ("…" if "qtext" in e else ""),
+                     "true for your goal?": ("" if "answer" not in e else "yes" if e["truthful"] else "no (you lied)")}
+                    for e in ep.log[1:]]
+            if rows:
+                st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+    else:
+        if st.button("Run episode", type="primary"):
+            res = run_episode(make_policy(pol_name, beta, eps, c), lay, goal, tuple(start), beta=beta, eps=eps, c=c,
+                              seed=int(seed), trace=True, qset=qset)
+            st.session_state.ep = dict(res=res, li=li, goal=goal)
+        if "ep" in st.session_state:
+            E = st.session_state.ep; res, lay_e = E["res"], layouts()[E["li"]]
+            m = st.columns(5)
+            m[0].metric("Outcome", res["outcome"]); m[1].metric("Reward", f"{res['reward']:.1f}")
+            m[2].metric("Steps", res["steps"]); m[3].metric("Questions", res["questions"])
+            m[4].metric("Final belief in goal", f"{res['b_true']:.2f}")
+            tr = res["trace"]
+            if tr:
+                asked = [x for x in tr if "qtext" in x]
+                if asked:
+                    st.markdown("**Questions the robot asked:** " + " · ".join(
+                        f"t={x['t']}: “{x['qtext']}” → {'yes' if x['answer'] else 'no'}" for x in asked))
+                else:
+                    st.info("The robot asked no questions in this episode: watching was enough. "
+                            "Lower the interruption cost c (e.g. 0.25) to see it ask.")
+                k = st.slider("Step", 0, len(tr) - 1, len(tr) - 1)
+                s_ = tr[k]
+                line = f"**t = {s_['t']}: {s_['action'].upper()}**"
+                if s_["action"] == "ask":
+                    line += f" · “{s_.get('qtext', '')}” → {'yes' if s_['answer'] else 'no'}"
+                st.markdown(line)
+                st.pyplot(draw(lay_e, E["goal"], tr, k), clear_figure=True)
+                st.dataframe(pd.DataFrame([{"t": x["t"], "action": x["action"], "question": x.get("qtext", ""),
+                                            "answer": ("yes" if x["answer"] else "no") if "answer" in x else "",
+                                            "top guess": desc(lay_e, int(np.argmax(x["b"]))),
+                                            "belief in goal": round(float(x["b"][E["goal"]]), 3)} for x in tr]),
+                             hide_index=True, width="stretch")
+            else:
+                st.info("This policy has no step-by-step trace (it acts immediately).")
 
 with comp:
     st.markdown("Runs every chosen policy on the **same simulated people** (paired episodes on the 20 unseen layouts) "
