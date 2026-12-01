@@ -3,17 +3,19 @@
 Providers (standard library only, no extra packages):
   anthropic  -> Claude Messages API   (needs ANTHROPIC_API_KEY)     default model claude-sonnet-5-5
   openai     -> Chat Completions API  (needs OPENAI_API_KEY)        model must be given
+  groq       -> Groq (free tier)      (needs GROQ_API_KEY)          default model openai/gpt-oss-120b
   ollama     -> local Ollama server   (http://localhost:11434)       default model llama3.1:8b
   cache      -> read the cache only, never call a model
 
 Responses are cached in results/llm_questions_cache.json keyed by layout seed, so every
 experiment is reproducible without network access. Temperature is 0.
 """
-import hashlib, json, os, re, time, urllib.request
+import hashlib, json, os, re, time, urllib.error, urllib.request
 from .config import GRID
 
 CACHE_PATH = os.path.join(os.path.dirname(__file__), "..", "results", "llm_questions_cache.json")
-DEFAULT_MODELS = {"anthropic": "claude-sonnet-5-5", "ollama": "llama3.1:8b"}
+DEFAULT_MODELS = {"anthropic": "claude-sonnet-5-5", "groq": "openai/gpt-oss-120b", "ollama": "llama3.1:8b"}
+GROQ_MODELS = ("openai/gpt-oss-120b", "openai/gpt-oss-20b")
 
 SYSTEM = (
     "You help a kitchen-assistant robot work out which object a person wants. "
@@ -71,13 +73,30 @@ def parse_json(text):
 def _post(url, payload, headers, timeout=120):
     req = urllib.request.Request(url, json.dumps(payload).encode(),
                                  {"content-type": "application/json", **headers})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read())
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:        # surface the provider's message (e.g. 429 quota)
+        detail = e.read().decode("utf-8", "replace")[:300]
+        raise RuntimeError(f"HTTP {e.code} from {url.split('/')[2]}: {detail}") from None
 
 
-def call_llm(provider, model, prompt):
+def call_llm(provider, model, prompt, api_key=None):
+    if provider == "groq":
+        key = api_key or os.environ.get("GROQ_API_KEY")
+        if not key:
+            raise RuntimeError("set GROQ_API_KEY")
+        body = {"model": model, "temperature": 0, "max_completion_tokens": 6000,
+                "response_format": {"type": "json_object"},
+                "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}]}
+        if model.startswith("openai/gpt-oss"):
+            body["reasoning_effort"] = "low"          # fast answers; the task needs little reasoning
+        base = os.environ.get("GROQ_BASE_URL", "https://api.groq.com/openai/v1")
+        out = _post(f"{base}/chat/completions", body,
+                    {"authorization": f"Bearer {key}"}, timeout=60)
+        return out["choices"][0]["message"]["content"]
     if provider == "anthropic":
-        key = os.environ.get("ANTHROPIC_API_KEY")
+        key = api_key or os.environ.get("ANTHROPIC_API_KEY")
         if not key:
             raise RuntimeError("set ANTHROPIC_API_KEY")
         out = _post("https://api.anthropic.com/v1/messages",
@@ -86,7 +105,7 @@ def call_llm(provider, model, prompt):
                     {"x-api-key": key, "anthropic-version": "2023-06-01"})
         return "".join(b.get("text", "") for b in out["content"])
     if provider == "openai":
-        key = os.environ.get("OPENAI_API_KEY")
+        key = api_key or os.environ.get("OPENAI_API_KEY")
         if not key:
             raise RuntimeError("set OPENAI_API_KEY")
         out = _post("https://api.openai.com/v1/chat/completions",
@@ -149,3 +168,12 @@ def get_response(layout, provider="cache", model=None, refresh=False, path=CACHE
                   "created": time.strftime("%Y-%m-%d %H:%M:%S"), "raw": text, "response": response}
     save_cache(cache, path)
     return response
+
+
+def generate_live(layout, provider="groq", model=None, api_key=None, n=12):
+    """One live LLM call for a layout, nothing cached. Returns (parsed response, raw text, seconds).
+    Raises on network, quota (HTTP 429) or parse errors, so callers can fall back to the cache."""
+    model = model or DEFAULT_MODELS.get(provider)
+    t0 = time.time()
+    raw = call_llm(provider, model, build_prompt(layout, n), api_key=api_key)
+    return parse_json(raw), raw, time.time() - t0
