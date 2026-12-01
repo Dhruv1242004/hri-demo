@@ -71,8 +71,11 @@ def parse_json(text):
 
 
 def _post(url, payload, headers, timeout=120):
+    # A named user agent: Cloudflare (in front of some APIs, e.g. Groq) rejects Python's default
+    # "Python-urllib" agent with HTTP 403, error code 1010.
     req = urllib.request.Request(url, json.dumps(payload).encode(),
-                                 {"content-type": "application/json", **headers})
+                                 {"content-type": "application/json", "accept": "application/json",
+                                  "user-agent": "hri-demo/1.0 (+https://hri-demo.streamlit.app)", **headers})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read())
