@@ -4,7 +4,6 @@ Runs the project's own Python code (waa/) in the browser:
   Play                 interactive simulator (you can be the person); JavaScript port, checked against waa/
   Python simulator     one episode with waa.episode.run_episode, replayed step by step
   Compare policies     many paired episodes with the real policies and learned tables
-  Study results        the figures and tables from results/ and figures/
 
 Run locally:  streamlit run app.py
 """
@@ -172,7 +171,7 @@ def draw(lay, goal, trace, k):
 st.title("HRI DEMO")
 st.caption("**Watch, Ask, or Act?** A robot infers which of 10 look-alike objects a person wants from their movement and yes/no answers, "
            "and decides each step whether to watch, ask, or fetch. COSC 6397 Human-Robot Interaction project.")
-play, sim, comp, study = st.tabs(["Play", "Python simulator", "Compare policies", "Study results"])
+play, sim, comp = st.tabs(["Play", "Python simulator", "Compare policies"])
 
 with play:
     st.markdown("Click an object to set the goal and an empty cell to set the start. Switch **Who plays the person** to "
@@ -273,32 +272,3 @@ with comp:
                      width="stretch")
         st.caption("These are the same episodes the study uses (episode i is identical across policies), "
                    "so with 500 people and template questions the numbers equal the report's.")
-
-with study:
-    st.markdown("Results of the full study (500 paired episodes per condition, 45 conditions). See README.md.")
-    figs = [("fig1_policy_comparison.png", "All policies at β = 2, ε = 0.1, c = 1"),
-            ("fig2_reward_vs_cost.png", "Reward vs interruption cost"),
-            ("fig3_when_to_ask_heatmaps.png", "When the learned policy asks"),
-            ("fig4_answer_noise.png", "Effect of answer error rate"),
-            ("fig5_policy_map.png", "The learned Watch/Ask/Act decision map"),
-            ("fig6_belief_trace.png", "One episode's belief over time"),
-            ("fig7_robustness.png", "Robustness: unseen layouts, model mismatch, goal switching"),
-            ("fig8_conflicting_evidence.png", "Conflicting evidence (wrong first answer)"),
-            ("fig9_llm_vs_template.png", "LLM vs template questions"),
-            ("fig10_seed_variation.png", "Learned policy over 5 learning seeds")]
-    packed = os.path.join(RES, "figures_b64.json")      # figures packed as text (used by the hosted demo)
-    packed = json.load(open(packed)) if os.path.exists(packed) else {}
-    for f, cap in figs:
-        p = os.path.join(FIG, f)
-        if os.path.exists(p):
-            st.subheader(cap); st.image(p, width="stretch")
-        elif f in packed:
-            import base64
-            st.subheader(cap); st.image(base64.b64decode(packed[f]), width="stretch")
-    st.subheader("Summary table")
-    s = pd.read_csv(os.path.join(RES, "main_summary.csv"))
-    c1, c2, c3 = st.columns(3)
-    b3 = c1.select_slider("β  ", BETAS, value=2.0); e3 = c2.select_slider("ε  ", EPSS, value=0.1)
-    k3 = c3.select_slider("c  ", CS, value=1.0)
-    st.dataframe(s[(s.beta == b3) & (s.eps == e3) & (s.c == k3)].drop(columns=["beta", "eps", "c"])
-                 .sort_values("reward", ascending=False).round(3), hide_index=True, width="stretch")
