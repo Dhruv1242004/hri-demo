@@ -1,0 +1,3116 @@
+{
+ "5000": {
+  "provider": "claude-session",
+  "model": "claude-opus-5-5",
+  "note": "authored in a Claude session from the exact prompt in waa/llm.py; no API key was available",
+  "prompt_hash": "0a0fcc5dcd3f3858",
+  "created": "2026-11-30 17:51:15",
+  "raw": "{\"questions\": [{\"text\": \"Is it a bottle?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bottle\"}, \"yes_objects\": [0, 1, 2, 3, 9]}, {\"text\": \"Is it on the left side of the counter?\", \"predicate\": {\"attr\": \"side\", \"value\": \"left\"}, \"yes_objects\": [0, 1, 2, 3, 4]}, {\"text\": \"Is it red?\", \"predicate\": {\"attr\": \"color\", \"value\": \"red\"}, \"yes_objects\": [1, 4, 8, 9]}, {\"text\": \"Is it a cup?\", \"predicate\": {\"attr\": \"type\", \"value\": \"cup\"}, \"yes_objects\": [6, 7, 8]}, {\"text\": \"Is it green?\", \"predicate\": {\"attr\": \"color\", \"value\": \"green\"}, \"yes_objects\": [2, 5, 6]}, {\"text\": \"Is it toward the back of the counter?\", \"predicate\": {\"row_max\": 2}, \"yes_objects\": [3, 6, 7]}, {\"text\": \"Is it the blue bottle at the very back?\", \"predicate\": {\"all_of\": [{\"attr\": \"color\", \"value\": \"blue\"}, {\"attr\": \"type\", \"value\": \"bottle\"}, {\"row_max\": 2}]}, \"yes_objects\": [3]}, {\"text\": \"Is it toward the front of the counter?\", \"predicate\": {\"row_min\": 4}, \"yes_objects\": [1, 2, 4, 5, 9]}, {\"text\": \"Is it right next to the green bottle?\", \"predicate\": {\"near\": 2, \"within\": 2}, \"yes_objects\": [0, 2]}, {\"text\": \"Is it blue?\", \"predicate\": {\"attr\": \"color\", \"value\": \"blue\"}, \"yes_objects\": [0, 3, 7]}, {\"text\": \"Is it at the far right end?\", \"predicate\": {\"col_min\": 11}, \"yes_objects\": [7, 8]}, {\"text\": \"Is it a bowl?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bowl\"}, \"yes_objects\": [4, 5]}]}",
+  "response": {
+   "questions": [
+    {
+     "text": "Is it a bottle?",
+     "predicate": {
+      "attr": "type",
+      "value": "bottle"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      3,
+      9
+     ]
+    },
+    {
+     "text": "Is it on the left side of the counter?",
+     "predicate": {
+      "attr": "side",
+      "value": "left"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it red?",
+     "predicate": {
+      "attr": "color",
+      "value": "red"
+     },
+     "yes_objects": [
+      1,
+      4,
+      8,
+      9
+     ]
+    },
+    {
+     "text": "Is it a cup?",
+     "predicate": {
+      "attr": "type",
+      "value": "cup"
+     },
+     "yes_objects": [
+      6,
+      7,
+      8
+     ]
+    },
+    {
+     "text": "Is it green?",
+     "predicate": {
+      "attr": "color",
+      "value": "green"
+     },
+     "yes_objects": [
+      2,
+      5,
+      6
+     ]
+    },
+    {
+     "text": "Is it toward the back of the counter?",
+     "predicate": {
+      "row_max": 2
+     },
+     "yes_objects": [
+      3,
+      6,
+      7
+     ]
+    },
+    {
+     "text": "Is it the blue bottle at the very back?",
+     "predicate": {
+      "all_of": [
+       {
+        "attr": "color",
+        "value": "blue"
+       },
+       {
+        "attr": "type",
+        "value": "bottle"
+       },
+       {
+        "row_max": 2
+       }
+      ]
+     },
+     "yes_objects": [
+      3
+     ]
+    },
+    {
+     "text": "Is it toward the front of the counter?",
+     "predicate": {
+      "row_min": 4
+     },
+     "yes_objects": [
+      1,
+      2,
+      4,
+      5,
+      9
+     ]
+    },
+    {
+     "text": "Is it right next to the green bottle?",
+     "predicate": {
+      "near": 2,
+      "within": 2
+     },
+     "yes_objects": [
+      0,
+      2
+     ]
+    },
+    {
+     "text": "Is it blue?",
+     "predicate": {
+      "attr": "color",
+      "value": "blue"
+     },
+     "yes_objects": [
+      0,
+      3,
+      7
+     ]
+    },
+    {
+     "text": "Is it at the far right end?",
+     "predicate": {
+      "col_min": 11
+     },
+     "yes_objects": [
+      7,
+      8
+     ]
+    },
+    {
+     "text": "Is it a bowl?",
+     "predicate": {
+      "attr": "type",
+      "value": "bowl"
+     },
+     "yes_objects": [
+      4,
+      5
+     ]
+    }
+   ]
+  }
+ },
+ "5001": {
+  "provider": "claude-session",
+  "model": "claude-opus-5-5",
+  "note": "authored in a Claude session from the exact prompt in waa/llm.py; no API key was available",
+  "prompt_hash": "1b28b63a6d92289f",
+  "created": "2026-11-30 17:51:15",
+  "raw": "{\"questions\": [{\"text\": \"Is it a bottle?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bottle\"}, \"yes_objects\": [0, 2, 4, 9]}, {\"text\": \"Is it on the left side of the counter?\", \"predicate\": {\"attr\": \"side\", \"value\": \"left\"}, \"yes_objects\": [0, 1, 2, 3, 4]}, {\"text\": \"Is it green?\", \"predicate\": {\"attr\": \"color\", \"value\": \"green\"}, \"yes_objects\": [0, 2, 3, 6, 8]}, {\"text\": \"Is it a cup?\", \"predicate\": {\"attr\": \"type\", \"value\": \"cup\"}, \"yes_objects\": [3, 5, 7, 8]}, {\"text\": \"Is it red?\", \"predicate\": {\"attr\": \"color\", \"value\": \"red\"}, \"yes_objects\": [5, 9]}, {\"text\": \"Is it toward the back of the counter?\", \"predicate\": {\"row_max\": 2}, \"yes_objects\": [2, 3, 8]}, {\"text\": \"Is it the green bottle nearer the front?\", \"predicate\": {\"all_of\": [{\"attr\": \"color\", \"value\": \"green\"}, {\"attr\": \"type\", \"value\": \"bottle\"}, {\"row_min\": 4}]}, \"yes_objects\": [0]}, {\"text\": \"Is it toward the front of the counter?\", \"predicate\": {\"row_min\": 4}, \"yes_objects\": [0, 4, 5, 7]}, {\"text\": \"Is it right next to the blue bowl?\", \"predicate\": {\"near\": 1, \"within\": 2}, \"yes_objects\": [0, 1, 2]}, {\"text\": \"Is it at the far right end?\", \"predicate\": {\"col_min\": 12}, \"yes_objects\": [5, 6, 7]}, {\"text\": \"Is it a bowl?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bowl\"}, \"yes_objects\": [1, 6]}]}",
+  "response": {
+   "questions": [
+    {
+     "text": "Is it a bottle?",
+     "predicate": {
+      "attr": "type",
+      "value": "bottle"
+     },
+     "yes_objects": [
+      0,
+      2,
+      4,
+      9
+     ]
+    },
+    {
+     "text": "Is it on the left side of the counter?",
+     "predicate": {
+      "attr": "side",
+      "value": "left"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it green?",
+     "predicate": {
+      "attr": "color",
+      "value": "green"
+     },
+     "yes_objects": [
+      0,
+      2,
+      3,
+      6,
+      8
+     ]
+    },
+    {
+     "text": "Is it a cup?",
+     "predicate": {
+      "attr": "type",
+      "value": "cup"
+     },
+     "yes_objects": [
+      3,
+      5,
+      7,
+      8
+     ]
+    },
+    {
+     "text": "Is it red?",
+     "predicate": {
+      "attr": "color",
+      "value": "red"
+     },
+     "yes_objects": [
+      5,
+      9
+     ]
+    },
+    {
+     "text": "Is it toward the back of the counter?",
+     "predicate": {
+      "row_max": 2
+     },
+     "yes_objects": [
+      2,
+      3,
+      8
+     ]
+    },
+    {
+     "text": "Is it the green bottle nearer the front?",
+     "predicate": {
+      "all_of": [
+       {
+        "attr": "color",
+        "value": "green"
+       },
+       {
+        "attr": "type",
+        "value": "bottle"
+       },
+       {
+        "row_min": 4
+       }
+      ]
+     },
+     "yes_objects": [
+      0
+     ]
+    },
+    {
+     "text": "Is it toward the front of the counter?",
+     "predicate": {
+      "row_min": 4
+     },
+     "yes_objects": [
+      0,
+      4,
+      5,
+      7
+     ]
+    },
+    {
+     "text": "Is it right next to the blue bowl?",
+     "predicate": {
+      "near": 1,
+      "within": 2
+     },
+     "yes_objects": [
+      0,
+      1,
+      2
+     ]
+    },
+    {
+     "text": "Is it at the far right end?",
+     "predicate": {
+      "col_min": 12
+     },
+     "yes_objects": [
+      5,
+      6,
+      7
+     ]
+    },
+    {
+     "text": "Is it a bowl?",
+     "predicate": {
+      "attr": "type",
+      "value": "bowl"
+     },
+     "yes_objects": [
+      1,
+      6
+     ]
+    }
+   ]
+  }
+ },
+ "5002": {
+  "provider": "claude-session",
+  "model": "claude-opus-5-5",
+  "note": "authored in a Claude session from the exact prompt in waa/llm.py; no API key was available",
+  "prompt_hash": "234c6f617c5f88de",
+  "created": "2026-11-30 17:51:15",
+  "raw": "{\"questions\": [{\"text\": \"Is it a bottle?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bottle\"}, \"yes_objects\": [1, 2, 3, 4]}, {\"text\": \"Is it on the left side of the counter?\", \"predicate\": {\"attr\": \"side\", \"value\": \"left\"}, \"yes_objects\": [0, 1, 2, 3, 4]}, {\"text\": \"Is it a cup?\", \"predicate\": {\"attr\": \"type\", \"value\": \"cup\"}, \"yes_objects\": [5, 6, 7]}, {\"text\": \"Is it blue?\", \"predicate\": {\"attr\": \"color\", \"value\": \"blue\"}, \"yes_objects\": [0, 3, 7, 8]}, {\"text\": \"Is it green?\", \"predicate\": {\"attr\": \"color\", \"value\": \"green\"}, \"yes_objects\": [1, 4, 5, 9]}, {\"text\": \"Is it red?\", \"predicate\": {\"attr\": \"color\", \"value\": \"red\"}, \"yes_objects\": [2, 6]}, {\"text\": \"Is it along the far-left edge?\", \"predicate\": {\"col_max\": 1}, \"yes_objects\": [1, 2, 3]}, {\"text\": \"Is it toward the back of the counter?\", \"predicate\": {\"row_max\": 3}, \"yes_objects\": [0, 1, 5, 8, 9]}, {\"text\": \"Is it the green bottle at the back?\", \"predicate\": {\"all_of\": [{\"attr\": \"color\", \"value\": \"green\"}, {\"attr\": \"type\", \"value\": \"bottle\"}, {\"row_max\": 3}]}, \"yes_objects\": [1]}, {\"text\": \"Is it in the front row of objects?\", \"predicate\": {\"row_min\": 5}, \"yes_objects\": [2, 4, 6, 7]}, {\"text\": \"Is it a bowl?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bowl\"}, \"yes_objects\": [0, 8, 9]}]}",
+  "response": {
+   "questions": [
+    {
+     "text": "Is it a bottle?",
+     "predicate": {
+      "attr": "type",
+      "value": "bottle"
+     },
+     "yes_objects": [
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it on the left side of the counter?",
+     "predicate": {
+      "attr": "side",
+      "value": "left"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it a cup?",
+     "predicate": {
+      "attr": "type",
+      "value": "cup"
+     },
+     "yes_objects": [
+      5,
+      6,
+      7
+     ]
+    },
+    {
+     "text": "Is it blue?",
+     "predicate": {
+      "attr": "color",
+      "value": "blue"
+     },
+     "yes_objects": [
+      0,
+      3,
+      7,
+      8
+     ]
+    },
+    {
+     "text": "Is it green?",
+     "predicate": {
+      "attr": "color",
+      "value": "green"
+     },
+     "yes_objects": [
+      1,
+      4,
+      5,
+      9
+     ]
+    },
+    {
+     "text": "Is it red?",
+     "predicate": {
+      "attr": "color",
+      "value": "red"
+     },
+     "yes_objects": [
+      2,
+      6
+     ]
+    },
+    {
+     "text": "Is it along the far-left edge?",
+     "predicate": {
+      "col_max": 1
+     },
+     "yes_objects": [
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "text": "Is it toward the back of the counter?",
+     "predicate": {
+      "row_max": 3
+     },
+     "yes_objects": [
+      0,
+      1,
+      5,
+      8,
+      9
+     ]
+    },
+    {
+     "text": "Is it the green bottle at the back?",
+     "predicate": {
+      "all_of": [
+       {
+        "attr": "color",
+        "value": "green"
+       },
+       {
+        "attr": "type",
+        "value": "bottle"
+       },
+       {
+        "row_max": 3
+       }
+      ]
+     },
+     "yes_objects": [
+      1
+     ]
+    },
+    {
+     "text": "Is it in the front row of objects?",
+     "predicate": {
+      "row_min": 5
+     },
+     "yes_objects": [
+      2,
+      4,
+      6,
+      7
+     ]
+    },
+    {
+     "text": "Is it a bowl?",
+     "predicate": {
+      "attr": "type",
+      "value": "bowl"
+     },
+     "yes_objects": [
+      0,
+      8,
+      9
+     ]
+    }
+   ]
+  }
+ },
+ "5003": {
+  "provider": "claude-session",
+  "model": "claude-opus-5-5",
+  "note": "authored in a Claude session from the exact prompt in waa/llm.py; no API key was available",
+  "prompt_hash": "adac622639c0fb25",
+  "created": "2026-11-30 17:51:15",
+  "raw": "{\"questions\": [{\"text\": \"Is it a bowl?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bowl\"}, \"yes_objects\": [0, 2, 4, 8]}, {\"text\": \"Is it on the left side of the counter?\", \"predicate\": {\"attr\": \"side\", \"value\": \"left\"}, \"yes_objects\": [0, 1, 2, 3, 4]}, {\"text\": \"Is it blue?\", \"predicate\": {\"attr\": \"color\", \"value\": \"blue\"}, \"yes_objects\": [0, 4, 5, 7]}, {\"text\": \"Is it a bottle?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bottle\"}, \"yes_objects\": [3, 6, 7, 9]}, {\"text\": \"Is it red?\", \"predicate\": {\"attr\": \"color\", \"value\": \"red\"}, \"yes_objects\": [3, 8, 9]}, {\"text\": \"Is it green?\", \"predicate\": {\"attr\": \"color\", \"value\": \"green\"}, \"yes_objects\": [1, 2, 6]}, {\"text\": \"Is it the blue bowl at the back?\", \"predicate\": {\"all_of\": [{\"attr\": \"color\", \"value\": \"blue\"}, {\"attr\": \"type\", \"value\": \"bowl\"}, {\"row_max\": 3}]}, \"yes_objects\": [0]}, {\"text\": \"Is it toward the back of the counter?\", \"predicate\": {\"row_max\": 3}, \"yes_objects\": [0, 5, 6]}, {\"text\": \"Is it at the front of the counter?\", \"predicate\": {\"row_min\": 5}, \"yes_objects\": [2, 8]}, {\"text\": \"Is it right next to the red bottle on the left?\", \"predicate\": {\"near\": 3, \"within\": 1}, \"yes_objects\": [3, 4]}, {\"text\": \"Is it at the far right end?\", \"predicate\": {\"col_min\": 12}, \"yes_objects\": [5, 6, 8, 9]}]}",
+  "response": {
+   "questions": [
+    {
+     "text": "Is it a bowl?",
+     "predicate": {
+      "attr": "type",
+      "value": "bowl"
+     },
+     "yes_objects": [
+      0,
+      2,
+      4,
+      8
+     ]
+    },
+    {
+     "text": "Is it on the left side of the counter?",
+     "predicate": {
+      "attr": "side",
+      "value": "left"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it blue?",
+     "predicate": {
+      "attr": "color",
+      "value": "blue"
+     },
+     "yes_objects": [
+      0,
+      4,
+      5,
+      7
+     ]
+    },
+    {
+     "text": "Is it a bottle?",
+     "predicate": {
+      "attr": "type",
+      "value": "bottle"
+     },
+     "yes_objects": [
+      3,
+      6,
+      7,
+      9
+     ]
+    },
+    {
+     "text": "Is it red?",
+     "predicate": {
+      "attr": "color",
+      "value": "red"
+     },
+     "yes_objects": [
+      3,
+      8,
+      9
+     ]
+    },
+    {
+     "text": "Is it green?",
+     "predicate": {
+      "attr": "color",
+      "value": "green"
+     },
+     "yes_objects": [
+      1,
+      2,
+      6
+     ]
+    },
+    {
+     "text": "Is it the blue bowl at the back?",
+     "predicate": {
+      "all_of": [
+       {
+        "attr": "color",
+        "value": "blue"
+       },
+       {
+        "attr": "type",
+        "value": "bowl"
+       },
+       {
+        "row_max": 3
+       }
+      ]
+     },
+     "yes_objects": [
+      0
+     ]
+    },
+    {
+     "text": "Is it toward the back of the counter?",
+     "predicate": {
+      "row_max": 3
+     },
+     "yes_objects": [
+      0,
+      5,
+      6
+     ]
+    },
+    {
+     "text": "Is it at the front of the counter?",
+     "predicate": {
+      "row_min": 5
+     },
+     "yes_objects": [
+      2,
+      8
+     ]
+    },
+    {
+     "text": "Is it right next to the red bottle on the left?",
+     "predicate": {
+      "near": 3,
+      "within": 1
+     },
+     "yes_objects": [
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it at the far right end?",
+     "predicate": {
+      "col_min": 12
+     },
+     "yes_objects": [
+      5,
+      6,
+      8,
+      9
+     ]
+    }
+   ]
+  }
+ },
+ "5004": {
+  "provider": "claude-session",
+  "model": "claude-opus-5-5",
+  "note": "authored in a Claude session from the exact prompt in waa/llm.py; no API key was available",
+  "prompt_hash": "654fb72340c3b34d",
+  "created": "2026-11-30 17:51:15",
+  "raw": "{\"questions\": [{\"text\": \"Is it a bottle?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bottle\"}, \"yes_objects\": [1, 3, 4, 9]}, {\"text\": \"Is it on the left side of the counter?\", \"predicate\": {\"attr\": \"side\", \"value\": \"left\"}, \"yes_objects\": [0, 1, 2, 3, 4]}, {\"text\": \"Is it red?\", \"predicate\": {\"attr\": \"color\", \"value\": \"red\"}, \"yes_objects\": [0, 1, 4, 7]}, {\"text\": \"Is it a bowl?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bowl\"}, \"yes_objects\": [0, 2, 6, 8]}, {\"text\": \"Is it green?\", \"predicate\": {\"attr\": \"color\", \"value\": \"green\"}, \"yes_objects\": [5, 6, 9]}, {\"text\": \"Is it a cup?\", \"predicate\": {\"attr\": \"type\", \"value\": \"cup\"}, \"yes_objects\": [5, 7]}, {\"text\": \"Is it the red bottle at the back?\", \"predicate\": {\"all_of\": [{\"attr\": \"color\", \"value\": \"red\"}, {\"attr\": \"type\", \"value\": \"bottle\"}, {\"row_max\": 2}]}, \"yes_objects\": [1]}, {\"text\": \"Is it in the very back row?\", \"predicate\": {\"row_max\": 1}, \"yes_objects\": [1, 5, 9]}, {\"text\": \"Is it near the front?\", \"predicate\": {\"row_min\": 5}, \"yes_objects\": [4, 7, 8]}, {\"text\": \"Is it right next to the blue bottle?\", \"predicate\": {\"near\": 3, \"within\": 2}, \"yes_objects\": [0, 2, 3, 4]}, {\"text\": \"Is it in the middle of the right side?\", \"predicate\": {\"all_of\": [{\"col_min\": 10}, {\"col_max\": 11}]}, \"yes_objects\": [6, 9]}]}",
+  "response": {
+   "questions": [
+    {
+     "text": "Is it a bottle?",
+     "predicate": {
+      "attr": "type",
+      "value": "bottle"
+     },
+     "yes_objects": [
+      1,
+      3,
+      4,
+      9
+     ]
+    },
+    {
+     "text": "Is it on the left side of the counter?",
+     "predicate": {
+      "attr": "side",
+      "value": "left"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it red?",
+     "predicate": {
+      "attr": "color",
+      "value": "red"
+     },
+     "yes_objects": [
+      0,
+      1,
+      4,
+      7
+     ]
+    },
+    {
+     "text": "Is it a bowl?",
+     "predicate": {
+      "attr": "type",
+      "value": "bowl"
+     },
+     "yes_objects": [
+      0,
+      2,
+      6,
+      8
+     ]
+    },
+    {
+     "text": "Is it green?",
+     "predicate": {
+      "attr": "color",
+      "value": "green"
+     },
+     "yes_objects": [
+      5,
+      6,
+      9
+     ]
+    },
+    {
+     "text": "Is it a cup?",
+     "predicate": {
+      "attr": "type",
+      "value": "cup"
+     },
+     "yes_objects": [
+      5,
+      7
+     ]
+    },
+    {
+     "text": "Is it the red bottle at the back?",
+     "predicate": {
+      "all_of": [
+       {
+        "attr": "color",
+        "value": "red"
+       },
+       {
+        "attr": "type",
+        "value": "bottle"
+       },
+       {
+        "row_max": 2
+       }
+      ]
+     },
+     "yes_objects": [
+      1
+     ]
+    },
+    {
+     "text": "Is it in the very back row?",
+     "predicate": {
+      "row_max": 1
+     },
+     "yes_objects": [
+      1,
+      5,
+      9
+     ]
+    },
+    {
+     "text": "Is it near the front?",
+     "predicate": {
+      "row_min": 5
+     },
+     "yes_objects": [
+      4,
+      7,
+      8
+     ]
+    },
+    {
+     "text": "Is it right next to the blue bottle?",
+     "predicate": {
+      "near": 3,
+      "within": 2
+     },
+     "yes_objects": [
+      0,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it in the middle of the right side?",
+     "predicate": {
+      "all_of": [
+       {
+        "col_min": 10
+       },
+       {
+        "col_max": 11
+       }
+      ]
+     },
+     "yes_objects": [
+      6,
+      9
+     ]
+    }
+   ]
+  }
+ },
+ "5005": {
+  "provider": "claude-session",
+  "model": "claude-opus-5-5",
+  "note": "authored in a Claude session from the exact prompt in waa/llm.py; no API key was available",
+  "prompt_hash": "f1dcc5f254a0372c",
+  "created": "2026-11-30 17:51:15",
+  "raw": "{\"questions\": [{\"text\": \"Is it a bowl?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bowl\"}, \"yes_objects\": [1, 2, 3, 9]}, {\"text\": \"Is it on the left side of the counter?\", \"predicate\": {\"attr\": \"side\", \"value\": \"left\"}, \"yes_objects\": [0, 1, 2, 3, 4]}, {\"text\": \"Is it red?\", \"predicate\": {\"attr\": \"color\", \"value\": \"red\"}, \"yes_objects\": [2, 3, 4, 8]}, {\"text\": \"Is it blue?\", \"predicate\": {\"attr\": \"color\", \"value\": \"blue\"}, \"yes_objects\": [1, 6, 7, 9]}, {\"text\": \"Is it a cup?\", \"predicate\": {\"attr\": \"type\", \"value\": \"cup\"}, \"yes_objects\": [0, 7, 8]}, {\"text\": \"Is it a bottle?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bottle\"}, \"yes_objects\": [4, 5, 6]}, {\"text\": \"Is it the red bowl in the very back row?\", \"predicate\": {\"all_of\": [{\"attr\": \"color\", \"value\": \"red\"}, {\"attr\": \"type\", \"value\": \"bowl\"}, {\"row_max\": 1}]}, \"yes_objects\": [2]}, {\"text\": \"Is it toward the back of the counter?\", \"predicate\": {\"row_max\": 2}, \"yes_objects\": [1, 2, 3, 6]}, {\"text\": \"Is it on the inner part of the left side?\", \"predicate\": {\"all_of\": [{\"col_min\": 4}, {\"col_max\": 5}]}, \"yes_objects\": [2, 3, 4]}, {\"text\": \"Is it near the front?\", \"predicate\": {\"row_min\": 5}, \"yes_objects\": [4, 5, 7, 9]}, {\"text\": \"Is it right next to the blue bowl on the right?\", \"predicate\": {\"near\": 9, \"within\": 2}, \"yes_objects\": [5, 7, 9]}]}",
+  "response": {
+   "questions": [
+    {
+     "text": "Is it a bowl?",
+     "predicate": {
+      "attr": "type",
+      "value": "bowl"
+     },
+     "yes_objects": [
+      1,
+      2,
+      3,
+      9
+     ]
+    },
+    {
+     "text": "Is it on the left side of the counter?",
+     "predicate": {
+      "attr": "side",
+      "value": "left"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it red?",
+     "predicate": {
+      "attr": "color",
+      "value": "red"
+     },
+     "yes_objects": [
+      2,
+      3,
+      4,
+      8
+     ]
+    },
+    {
+     "text": "Is it blue?",
+     "predicate": {
+      "attr": "color",
+      "value": "blue"
+     },
+     "yes_objects": [
+      1,
+      6,
+      7,
+      9
+     ]
+    },
+    {
+     "text": "Is it a cup?",
+     "predicate": {
+      "attr": "type",
+      "value": "cup"
+     },
+     "yes_objects": [
+      0,
+      7,
+      8
+     ]
+    },
+    {
+     "text": "Is it a bottle?",
+     "predicate": {
+      "attr": "type",
+      "value": "bottle"
+     },
+     "yes_objects": [
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "text": "Is it the red bowl in the very back row?",
+     "predicate": {
+      "all_of": [
+       {
+        "attr": "color",
+        "value": "red"
+       },
+       {
+        "attr": "type",
+        "value": "bowl"
+       },
+       {
+        "row_max": 1
+       }
+      ]
+     },
+     "yes_objects": [
+      2
+     ]
+    },
+    {
+     "text": "Is it toward the back of the counter?",
+     "predicate": {
+      "row_max": 2
+     },
+     "yes_objects": [
+      1,
+      2,
+      3,
+      6
+     ]
+    },
+    {
+     "text": "Is it on the inner part of the left side?",
+     "predicate": {
+      "all_of": [
+       {
+        "col_min": 4
+       },
+       {
+        "col_max": 5
+       }
+      ]
+     },
+     "yes_objects": [
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it near the front?",
+     "predicate": {
+      "row_min": 5
+     },
+     "yes_objects": [
+      4,
+      5,
+      7,
+      9
+     ]
+    },
+    {
+     "text": "Is it right next to the blue bowl on the right?",
+     "predicate": {
+      "near": 9,
+      "within": 2
+     },
+     "yes_objects": [
+      5,
+      7,
+      9
+     ]
+    }
+   ]
+  }
+ },
+ "5006": {
+  "provider": "claude-session",
+  "model": "claude-opus-5-5",
+  "note": "authored in a Claude session from the exact prompt in waa/llm.py; no API key was available",
+  "prompt_hash": "51d3d303fd486749",
+  "created": "2026-11-30 17:51:15",
+  "raw": "{\"questions\": [{\"text\": \"Is it a cup?\", \"predicate\": {\"attr\": \"type\", \"value\": \"cup\"}, \"yes_objects\": [0, 1, 3, 6]}, {\"text\": \"Is it on the left side of the counter?\", \"predicate\": {\"attr\": \"side\", \"value\": \"left\"}, \"yes_objects\": [0, 1, 2, 3, 4]}, {\"text\": \"Is it red?\", \"predicate\": {\"attr\": \"color\", \"value\": \"red\"}, \"yes_objects\": [0, 3, 4, 5]}, {\"text\": \"Is it a bottle?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bottle\"}, \"yes_objects\": [2, 5, 8, 9]}, {\"text\": \"Is it green?\", \"predicate\": {\"attr\": \"color\", \"value\": \"green\"}, \"yes_objects\": [6, 7, 8]}, {\"text\": \"Is it blue?\", \"predicate\": {\"attr\": \"color\", \"value\": \"blue\"}, \"yes_objects\": [1, 2, 9]}, {\"text\": \"Is it the red cup at the far left?\", \"predicate\": {\"all_of\": [{\"attr\": \"color\", \"value\": \"red\"}, {\"attr\": \"type\", \"value\": \"cup\"}, {\"col_max\": 2}]}, \"yes_objects\": [0]}, {\"text\": \"Is it in the very back row?\", \"predicate\": {\"row_max\": 1}, \"yes_objects\": [2, 5, 8]}, {\"text\": \"Is it near the front?\", \"predicate\": {\"row_min\": 5}, \"yes_objects\": [6, 7, 9]}, {\"text\": \"Is it right next to the red bowl?\", \"predicate\": {\"near\": 4, \"within\": 1}, \"yes_objects\": [3, 4]}, {\"text\": \"Is it in the two leftmost columns?\", \"predicate\": {\"col_max\": 2}, \"yes_objects\": [0, 1, 2]}]}",
+  "response": {
+   "questions": [
+    {
+     "text": "Is it a cup?",
+     "predicate": {
+      "attr": "type",
+      "value": "cup"
+     },
+     "yes_objects": [
+      0,
+      1,
+      3,
+      6
+     ]
+    },
+    {
+     "text": "Is it on the left side of the counter?",
+     "predicate": {
+      "attr": "side",
+      "value": "left"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it red?",
+     "predicate": {
+      "attr": "color",
+      "value": "red"
+     },
+     "yes_objects": [
+      0,
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "text": "Is it a bottle?",
+     "predicate": {
+      "attr": "type",
+      "value": "bottle"
+     },
+     "yes_objects": [
+      2,
+      5,
+      8,
+      9
+     ]
+    },
+    {
+     "text": "Is it green?",
+     "predicate": {
+      "attr": "color",
+      "value": "green"
+     },
+     "yes_objects": [
+      6,
+      7,
+      8
+     ]
+    },
+    {
+     "text": "Is it blue?",
+     "predicate": {
+      "attr": "color",
+      "value": "blue"
+     },
+     "yes_objects": [
+      1,
+      2,
+      9
+     ]
+    },
+    {
+     "text": "Is it the red cup at the far left?",
+     "predicate": {
+      "all_of": [
+       {
+        "attr": "color",
+        "value": "red"
+       },
+       {
+        "attr": "type",
+        "value": "cup"
+       },
+       {
+        "col_max": 2
+       }
+      ]
+     },
+     "yes_objects": [
+      0
+     ]
+    },
+    {
+     "text": "Is it in the very back row?",
+     "predicate": {
+      "row_max": 1
+     },
+     "yes_objects": [
+      2,
+      5,
+      8
+     ]
+    },
+    {
+     "text": "Is it near the front?",
+     "predicate": {
+      "row_min": 5
+     },
+     "yes_objects": [
+      6,
+      7,
+      9
+     ]
+    },
+    {
+     "text": "Is it right next to the red bowl?",
+     "predicate": {
+      "near": 4,
+      "within": 1
+     },
+     "yes_objects": [
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it in the two leftmost columns?",
+     "predicate": {
+      "col_max": 2
+     },
+     "yes_objects": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
+  }
+ },
+ "5007": {
+  "provider": "claude-session",
+  "model": "claude-opus-5-5",
+  "note": "authored in a Claude session from the exact prompt in waa/llm.py; no API key was available",
+  "prompt_hash": "5a6a888ce27091c1",
+  "created": "2026-11-30 17:51:15",
+  "raw": "{\"questions\": [{\"text\": \"Is it a bowl?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bowl\"}, \"yes_objects\": [0, 1, 4, 7]}, {\"text\": \"Is it on the left side of the counter?\", \"predicate\": {\"attr\": \"side\", \"value\": \"left\"}, \"yes_objects\": [0, 1, 2, 3, 4]}, {\"text\": \"Is it green?\", \"predicate\": {\"attr\": \"color\", \"value\": \"green\"}, \"yes_objects\": [0, 2, 3, 5]}, {\"text\": \"Is it a cup?\", \"predicate\": {\"attr\": \"type\", \"value\": \"cup\"}, \"yes_objects\": [2, 3, 6, 8]}, {\"text\": \"Is it red?\", \"predicate\": {\"attr\": \"color\", \"value\": \"red\"}, \"yes_objects\": [4, 6, 7]}, {\"text\": \"Is it blue?\", \"predicate\": {\"attr\": \"color\", \"value\": \"blue\"}, \"yes_objects\": [1, 8, 9]}, {\"text\": \"Is it the green cup toward the back?\", \"predicate\": {\"all_of\": [{\"attr\": \"color\", \"value\": \"green\"}, {\"attr\": \"type\", \"value\": \"cup\"}, {\"row_max\": 3}]}, \"yes_objects\": [2]}, {\"text\": \"Is it toward the back of the counter?\", \"predicate\": {\"row_max\": 3}, \"yes_objects\": [1, 2, 8]}, {\"text\": \"Is it in the front row of objects?\", \"predicate\": {\"row_min\": 6}, \"yes_objects\": [4, 9]}, {\"text\": \"Is it along the far-left edge?\", \"predicate\": {\"col_max\": 1}, \"yes_objects\": [3, 4]}, {\"text\": \"Is it right next to the red bowl on the right?\", \"predicate\": {\"near\": 7, \"within\": 1}, \"yes_objects\": [5, 7]}]}",
+  "response": {
+   "questions": [
+    {
+     "text": "Is it a bowl?",
+     "predicate": {
+      "attr": "type",
+      "value": "bowl"
+     },
+     "yes_objects": [
+      0,
+      1,
+      4,
+      7
+     ]
+    },
+    {
+     "text": "Is it on the left side of the counter?",
+     "predicate": {
+      "attr": "side",
+      "value": "left"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it green?",
+     "predicate": {
+      "attr": "color",
+      "value": "green"
+     },
+     "yes_objects": [
+      0,
+      2,
+      3,
+      5
+     ]
+    },
+    {
+     "text": "Is it a cup?",
+     "predicate": {
+      "attr": "type",
+      "value": "cup"
+     },
+     "yes_objects": [
+      2,
+      3,
+      6,
+      8
+     ]
+    },
+    {
+     "text": "Is it red?",
+     "predicate": {
+      "attr": "color",
+      "value": "red"
+     },
+     "yes_objects": [
+      4,
+      6,
+      7
+     ]
+    },
+    {
+     "text": "Is it blue?",
+     "predicate": {
+      "attr": "color",
+      "value": "blue"
+     },
+     "yes_objects": [
+      1,
+      8,
+      9
+     ]
+    },
+    {
+     "text": "Is it the green cup toward the back?",
+     "predicate": {
+      "all_of": [
+       {
+        "attr": "color",
+        "value": "green"
+       },
+       {
+        "attr": "type",
+        "value": "cup"
+       },
+       {
+        "row_max": 3
+       }
+      ]
+     },
+     "yes_objects": [
+      2
+     ]
+    },
+    {
+     "text": "Is it toward the back of the counter?",
+     "predicate": {
+      "row_max": 3
+     },
+     "yes_objects": [
+      1,
+      2,
+      8
+     ]
+    },
+    {
+     "text": "Is it in the front row of objects?",
+     "predicate": {
+      "row_min": 6
+     },
+     "yes_objects": [
+      4,
+      9
+     ]
+    },
+    {
+     "text": "Is it along the far-left edge?",
+     "predicate": {
+      "col_max": 1
+     },
+     "yes_objects": [
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it right next to the red bowl on the right?",
+     "predicate": {
+      "near": 7,
+      "within": 1
+     },
+     "yes_objects": [
+      5,
+      7
+     ]
+    }
+   ]
+  }
+ },
+ "5008": {
+  "provider": "claude-session",
+  "model": "claude-opus-5-5",
+  "note": "authored in a Claude session from the exact prompt in waa/llm.py; no API key was available",
+  "prompt_hash": "e4d538099a1ff7cd",
+  "created": "2026-11-30 17:51:15",
+  "raw": "{\"questions\": [{\"text\": \"Is it a cup?\", \"predicate\": {\"attr\": \"type\", \"value\": \"cup\"}, \"yes_objects\": [0, 3, 5, 7]}, {\"text\": \"Is it on the left side of the counter?\", \"predicate\": {\"attr\": \"side\", \"value\": \"left\"}, \"yes_objects\": [0, 1, 2, 3, 4]}, {\"text\": \"Is it green?\", \"predicate\": {\"attr\": \"color\", \"value\": \"green\"}, \"yes_objects\": [1, 4, 5, 9]}, {\"text\": \"Is it red?\", \"predicate\": {\"attr\": \"color\", \"value\": \"red\"}, \"yes_objects\": [2, 3, 7, 8]}, {\"text\": \"Is it a bowl?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bowl\"}, \"yes_objects\": [1, 4, 6, 8]}, {\"text\": \"Is it blue?\", \"predicate\": {\"attr\": \"color\", \"value\": \"blue\"}, \"yes_objects\": [0, 6]}, {\"text\": \"Is it the green bowl nearer the front?\", \"predicate\": {\"all_of\": [{\"attr\": \"color\", \"value\": \"green\"}, {\"attr\": \"type\", \"value\": \"bowl\"}, {\"row_min\": 4}]}, \"yes_objects\": [1]}, {\"text\": \"Is it toward the back of the counter?\", \"predicate\": {\"row_max\": 3}, \"yes_objects\": [3, 4, 5, 6, 9]}, {\"text\": \"Is it in the front row of objects?\", \"predicate\": {\"row_min\": 6}, \"yes_objects\": [0, 7]}, {\"text\": \"Is it right next to the red bottle?\", \"predicate\": {\"near\": 2, \"within\": 1}, \"yes_objects\": [1, 2]}, {\"text\": \"Is it at the far right end?\", \"predicate\": {\"col_min\": 12}, \"yes_objects\": [7, 8, 9]}]}",
+  "response": {
+   "questions": [
+    {
+     "text": "Is it a cup?",
+     "predicate": {
+      "attr": "type",
+      "value": "cup"
+     },
+     "yes_objects": [
+      0,
+      3,
+      5,
+      7
+     ]
+    },
+    {
+     "text": "Is it on the left side of the counter?",
+     "predicate": {
+      "attr": "side",
+      "value": "left"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it green?",
+     "predicate": {
+      "attr": "color",
+      "value": "green"
+     },
+     "yes_objects": [
+      1,
+      4,
+      5,
+      9
+     ]
+    },
+    {
+     "text": "Is it red?",
+     "predicate": {
+      "attr": "color",
+      "value": "red"
+     },
+     "yes_objects": [
+      2,
+      3,
+      7,
+      8
+     ]
+    },
+    {
+     "text": "Is it a bowl?",
+     "predicate": {
+      "attr": "type",
+      "value": "bowl"
+     },
+     "yes_objects": [
+      1,
+      4,
+      6,
+      8
+     ]
+    },
+    {
+     "text": "Is it blue?",
+     "predicate": {
+      "attr": "color",
+      "value": "blue"
+     },
+     "yes_objects": [
+      0,
+      6
+     ]
+    },
+    {
+     "text": "Is it the green bowl nearer the front?",
+     "predicate": {
+      "all_of": [
+       {
+        "attr": "color",
+        "value": "green"
+       },
+       {
+        "attr": "type",
+        "value": "bowl"
+       },
+       {
+        "row_min": 4
+       }
+      ]
+     },
+     "yes_objects": [
+      1
+     ]
+    },
+    {
+     "text": "Is it toward the back of the counter?",
+     "predicate": {
+      "row_max": 3
+     },
+     "yes_objects": [
+      3,
+      4,
+      5,
+      6,
+      9
+     ]
+    },
+    {
+     "text": "Is it in the front row of objects?",
+     "predicate": {
+      "row_min": 6
+     },
+     "yes_objects": [
+      0,
+      7
+     ]
+    },
+    {
+     "text": "Is it right next to the red bottle?",
+     "predicate": {
+      "near": 2,
+      "within": 1
+     },
+     "yes_objects": [
+      1,
+      2
+     ]
+    },
+    {
+     "text": "Is it at the far right end?",
+     "predicate": {
+      "col_min": 12
+     },
+     "yes_objects": [
+      7,
+      8,
+      9
+     ]
+    }
+   ]
+  }
+ },
+ "5009": {
+  "provider": "claude-session",
+  "model": "claude-opus-5-5",
+  "note": "authored in a Claude session from the exact prompt in waa/llm.py; no API key was available",
+  "prompt_hash": "c0161a6c5b67f524",
+  "created": "2026-11-30 17:51:15",
+  "raw": "{\"questions\": [{\"text\": \"Is it a cup?\", \"predicate\": {\"attr\": \"type\", \"value\": \"cup\"}, \"yes_objects\": [2, 3, 4, 8]}, {\"text\": \"Is it on the left side of the counter?\", \"predicate\": {\"attr\": \"side\", \"value\": \"left\"}, \"yes_objects\": [0, 1, 2, 3, 4]}, {\"text\": \"Is it red?\", \"predicate\": {\"attr\": \"color\", \"value\": \"red\"}, \"yes_objects\": [2, 3, 5, 6]}, {\"text\": \"Is it a bottle?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bottle\"}, \"yes_objects\": [0, 1, 6, 7]}, {\"text\": \"Is it blue?\", \"predicate\": {\"attr\": \"color\", \"value\": \"blue\"}, \"yes_objects\": [1, 7, 8, 9]}, {\"text\": \"Is it green?\", \"predicate\": {\"attr\": \"color\", \"value\": \"green\"}, \"yes_objects\": [0, 4]}, {\"text\": \"Is it the red cup in the back corner?\", \"predicate\": {\"all_of\": [{\"attr\": \"color\", \"value\": \"red\"}, {\"attr\": \"type\", \"value\": \"cup\"}, {\"row_max\": 1}]}, \"yes_objects\": [3]}, {\"text\": \"Is it in the very back row?\", \"predicate\": {\"row_max\": 1}, \"yes_objects\": [3, 7, 9]}, {\"text\": \"Is it near the front?\", \"predicate\": {\"row_min\": 5}, \"yes_objects\": [1, 4, 8]}, {\"text\": \"Is it right next to the green bottle?\", \"predicate\": {\"near\": 0, \"within\": 1}, \"yes_objects\": [0, 2]}, {\"text\": \"Is it at the far right end?\", \"predicate\": {\"col_min\": 12}, \"yes_objects\": [5, 9]}]}",
+  "response": {
+   "questions": [
+    {
+     "text": "Is it a cup?",
+     "predicate": {
+      "attr": "type",
+      "value": "cup"
+     },
+     "yes_objects": [
+      2,
+      3,
+      4,
+      8
+     ]
+    },
+    {
+     "text": "Is it on the left side of the counter?",
+     "predicate": {
+      "attr": "side",
+      "value": "left"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it red?",
+     "predicate": {
+      "attr": "color",
+      "value": "red"
+     },
+     "yes_objects": [
+      2,
+      3,
+      5,
+      6
+     ]
+    },
+    {
+     "text": "Is it a bottle?",
+     "predicate": {
+      "attr": "type",
+      "value": "bottle"
+     },
+     "yes_objects": [
+      0,
+      1,
+      6,
+      7
+     ]
+    },
+    {
+     "text": "Is it blue?",
+     "predicate": {
+      "attr": "color",
+      "value": "blue"
+     },
+     "yes_objects": [
+      1,
+      7,
+      8,
+      9
+     ]
+    },
+    {
+     "text": "Is it green?",
+     "predicate": {
+      "attr": "color",
+      "value": "green"
+     },
+     "yes_objects": [
+      0,
+      4
+     ]
+    },
+    {
+     "text": "Is it the red cup in the back corner?",
+     "predicate": {
+      "all_of": [
+       {
+        "attr": "color",
+        "value": "red"
+       },
+       {
+        "attr": "type",
+        "value": "cup"
+       },
+       {
+        "row_max": 1
+       }
+      ]
+     },
+     "yes_objects": [
+      3
+     ]
+    },
+    {
+     "text": "Is it in the very back row?",
+     "predicate": {
+      "row_max": 1
+     },
+     "yes_objects": [
+      3,
+      7,
+      9
+     ]
+    },
+    {
+     "text": "Is it near the front?",
+     "predicate": {
+      "row_min": 5
+     },
+     "yes_objects": [
+      1,
+      4,
+      8
+     ]
+    },
+    {
+     "text": "Is it right next to the green bottle?",
+     "predicate": {
+      "near": 0,
+      "within": 1
+     },
+     "yes_objects": [
+      0,
+      2
+     ]
+    },
+    {
+     "text": "Is it at the far right end?",
+     "predicate": {
+      "col_min": 12
+     },
+     "yes_objects": [
+      5,
+      9
+     ]
+    }
+   ]
+  }
+ },
+ "5010": {
+  "provider": "claude-session",
+  "model": "claude-opus-5-5",
+  "note": "authored in a Claude session from the exact prompt in waa/llm.py; no API key was available",
+  "prompt_hash": "fd48eebedd4cf556",
+  "created": "2026-11-30 17:51:15",
+  "raw": "{\"questions\": [{\"text\": \"Is it a bowl?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bowl\"}, \"yes_objects\": [2, 3, 4, 9]}, {\"text\": \"Is it on the left side of the counter?\", \"predicate\": {\"attr\": \"side\", \"value\": \"left\"}, \"yes_objects\": [0, 1, 2, 3, 4]}, {\"text\": \"Is it blue?\", \"predicate\": {\"attr\": \"color\", \"value\": \"blue\"}, \"yes_objects\": [0, 2, 3, 7]}, {\"text\": \"Is it a cup?\", \"predicate\": {\"attr\": \"type\", \"value\": \"cup\"}, \"yes_objects\": [0, 1, 5, 8]}, {\"text\": \"Is it green?\", \"predicate\": {\"attr\": \"color\", \"value\": \"green\"}, \"yes_objects\": [1, 5, 6, 9]}, {\"text\": \"Is it red?\", \"predicate\": {\"attr\": \"color\", \"value\": \"red\"}, \"yes_objects\": [4, 8]}, {\"text\": \"Is it the blue bowl in the far-left corner?\", \"predicate\": {\"all_of\": [{\"attr\": \"color\", \"value\": \"blue\"}, {\"attr\": \"type\", \"value\": \"bowl\"}, {\"col_max\": 1}]}, \"yes_objects\": [2]}, {\"text\": \"Is it in the very back row?\", \"predicate\": {\"row_max\": 1}, \"yes_objects\": [2, 4]}, {\"text\": \"Is it near the front?\", \"predicate\": {\"row_min\": 5}, \"yes_objects\": [1, 5, 6]}, {\"text\": \"Is it right next to the green bottle?\", \"predicate\": {\"near\": 6, \"within\": 2}, \"yes_objects\": [5, 6]}, {\"text\": \"Is it along the far-left edge?\", \"predicate\": {\"col_max\": 1}, \"yes_objects\": [0, 1, 2]}]}",
+  "response": {
+   "questions": [
+    {
+     "text": "Is it a bowl?",
+     "predicate": {
+      "attr": "type",
+      "value": "bowl"
+     },
+     "yes_objects": [
+      2,
+      3,
+      4,
+      9
+     ]
+    },
+    {
+     "text": "Is it on the left side of the counter?",
+     "predicate": {
+      "attr": "side",
+      "value": "left"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it blue?",
+     "predicate": {
+      "attr": "color",
+      "value": "blue"
+     },
+     "yes_objects": [
+      0,
+      2,
+      3,
+      7
+     ]
+    },
+    {
+     "text": "Is it a cup?",
+     "predicate": {
+      "attr": "type",
+      "value": "cup"
+     },
+     "yes_objects": [
+      0,
+      1,
+      5,
+      8
+     ]
+    },
+    {
+     "text": "Is it green?",
+     "predicate": {
+      "attr": "color",
+      "value": "green"
+     },
+     "yes_objects": [
+      1,
+      5,
+      6,
+      9
+     ]
+    },
+    {
+     "text": "Is it red?",
+     "predicate": {
+      "attr": "color",
+      "value": "red"
+     },
+     "yes_objects": [
+      4,
+      8
+     ]
+    },
+    {
+     "text": "Is it the blue bowl in the far-left corner?",
+     "predicate": {
+      "all_of": [
+       {
+        "attr": "color",
+        "value": "blue"
+       },
+       {
+        "attr": "type",
+        "value": "bowl"
+       },
+       {
+        "col_max": 1
+       }
+      ]
+     },
+     "yes_objects": [
+      2
+     ]
+    },
+    {
+     "text": "Is it in the very back row?",
+     "predicate": {
+      "row_max": 1
+     },
+     "yes_objects": [
+      2,
+      4
+     ]
+    },
+    {
+     "text": "Is it near the front?",
+     "predicate": {
+      "row_min": 5
+     },
+     "yes_objects": [
+      1,
+      5,
+      6
+     ]
+    },
+    {
+     "text": "Is it right next to the green bottle?",
+     "predicate": {
+      "near": 6,
+      "within": 2
+     },
+     "yes_objects": [
+      5,
+      6
+     ]
+    },
+    {
+     "text": "Is it along the far-left edge?",
+     "predicate": {
+      "col_max": 1
+     },
+     "yes_objects": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
+  }
+ },
+ "5011": {
+  "provider": "claude-session",
+  "model": "claude-opus-5-5",
+  "note": "authored in a Claude session from the exact prompt in waa/llm.py; no API key was available",
+  "prompt_hash": "43a68f62e39df0ad",
+  "created": "2026-11-30 17:51:15",
+  "raw": "{\"questions\": [{\"text\": \"Is it a bowl?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bowl\"}, \"yes_objects\": [0, 1, 3, 6, 9]}, {\"text\": \"Is it on the left side of the counter?\", \"predicate\": {\"attr\": \"side\", \"value\": \"left\"}, \"yes_objects\": [0, 1, 2, 3, 4]}, {\"text\": \"Is it blue?\", \"predicate\": {\"attr\": \"color\", \"value\": \"blue\"}, \"yes_objects\": [0, 2, 4, 9]}, {\"text\": \"Is it red?\", \"predicate\": {\"attr\": \"color\", \"value\": \"red\"}, \"yes_objects\": [1, 3, 7]}, {\"text\": \"Is it green?\", \"predicate\": {\"attr\": \"color\", \"value\": \"green\"}, \"yes_objects\": [5, 6, 8]}, {\"text\": \"Is it a cup?\", \"predicate\": {\"attr\": \"type\", \"value\": \"cup\"}, \"yes_objects\": [2, 5, 7]}, {\"text\": \"Is it the red bowl in the back corner?\", \"predicate\": {\"all_of\": [{\"attr\": \"color\", \"value\": \"red\"}, {\"attr\": \"type\", \"value\": \"bowl\"}, {\"row_max\": 1}]}, \"yes_objects\": [3]}, {\"text\": \"Is it toward the back of the counter?\", \"predicate\": {\"row_max\": 2}, \"yes_objects\": [0, 3, 8]}, {\"text\": \"Is it toward the front of the counter?\", \"predicate\": {\"row_min\": 4}, \"yes_objects\": [2, 4, 6, 9]}, {\"text\": \"Is it on the far-right edge?\", \"predicate\": {\"col_min\": 13}, \"yes_objects\": [5, 8]}, {\"text\": \"Is it right next to the red cup?\", \"predicate\": {\"near\": 7, \"within\": 1}, \"yes_objects\": [5, 7]}]}",
+  "response": {
+   "questions": [
+    {
+     "text": "Is it a bowl?",
+     "predicate": {
+      "attr": "type",
+      "value": "bowl"
+     },
+     "yes_objects": [
+      0,
+      1,
+      3,
+      6,
+      9
+     ]
+    },
+    {
+     "text": "Is it on the left side of the counter?",
+     "predicate": {
+      "attr": "side",
+      "value": "left"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it blue?",
+     "predicate": {
+      "attr": "color",
+      "value": "blue"
+     },
+     "yes_objects": [
+      0,
+      2,
+      4,
+      9
+     ]
+    },
+    {
+     "text": "Is it red?",
+     "predicate": {
+      "attr": "color",
+      "value": "red"
+     },
+     "yes_objects": [
+      1,
+      3,
+      7
+     ]
+    },
+    {
+     "text": "Is it green?",
+     "predicate": {
+      "attr": "color",
+      "value": "green"
+     },
+     "yes_objects": [
+      5,
+      6,
+      8
+     ]
+    },
+    {
+     "text": "Is it a cup?",
+     "predicate": {
+      "attr": "type",
+      "value": "cup"
+     },
+     "yes_objects": [
+      2,
+      5,
+      7
+     ]
+    },
+    {
+     "text": "Is it the red bowl in the back corner?",
+     "predicate": {
+      "all_of": [
+       {
+        "attr": "color",
+        "value": "red"
+       },
+       {
+        "attr": "type",
+        "value": "bowl"
+       },
+       {
+        "row_max": 1
+       }
+      ]
+     },
+     "yes_objects": [
+      3
+     ]
+    },
+    {
+     "text": "Is it toward the back of the counter?",
+     "predicate": {
+      "row_max": 2
+     },
+     "yes_objects": [
+      0,
+      3,
+      8
+     ]
+    },
+    {
+     "text": "Is it toward the front of the counter?",
+     "predicate": {
+      "row_min": 4
+     },
+     "yes_objects": [
+      2,
+      4,
+      6,
+      9
+     ]
+    },
+    {
+     "text": "Is it on the far-right edge?",
+     "predicate": {
+      "col_min": 13
+     },
+     "yes_objects": [
+      5,
+      8
+     ]
+    },
+    {
+     "text": "Is it right next to the red cup?",
+     "predicate": {
+      "near": 7,
+      "within": 1
+     },
+     "yes_objects": [
+      5,
+      7
+     ]
+    }
+   ]
+  }
+ },
+ "5012": {
+  "provider": "claude-session",
+  "model": "claude-opus-5-5",
+  "note": "authored in a Claude session from the exact prompt in waa/llm.py; no API key was available",
+  "prompt_hash": "e70d183dfcb5dd87",
+  "created": "2026-11-30 17:51:15",
+  "raw": "{\"questions\": [{\"text\": \"Is it a cup?\", \"predicate\": {\"attr\": \"type\", \"value\": \"cup\"}, \"yes_objects\": [0, 2, 4, 7, 8]}, {\"text\": \"Is it on the left side of the counter?\", \"predicate\": {\"attr\": \"side\", \"value\": \"left\"}, \"yes_objects\": [0, 1, 2, 3, 4]}, {\"text\": \"Is it red?\", \"predicate\": {\"attr\": \"color\", \"value\": \"red\"}, \"yes_objects\": [2, 3, 4, 9]}, {\"text\": \"Is it green?\", \"predicate\": {\"attr\": \"color\", \"value\": \"green\"}, \"yes_objects\": [0, 1, 5, 7]}, {\"text\": \"Is it a bowl?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bowl\"}, \"yes_objects\": [5, 6, 9]}, {\"text\": \"Is it blue?\", \"predicate\": {\"attr\": \"color\", \"value\": \"blue\"}, \"yes_objects\": [6, 8]}, {\"text\": \"Is it the red cup on the far left?\", \"predicate\": {\"all_of\": [{\"attr\": \"color\", \"value\": \"red\"}, {\"attr\": \"type\", \"value\": \"cup\"}, {\"col_max\": 2}]}, \"yes_objects\": [2]}, {\"text\": \"Is it in the very back row?\", \"predicate\": {\"row_max\": 1}, \"yes_objects\": [3, 4, 6]}, {\"text\": \"Is it near the front?\", \"predicate\": {\"row_min\": 5}, \"yes_objects\": [1, 5, 7, 9]}, {\"text\": \"Is it right next to the blue cup?\", \"predicate\": {\"near\": 8, \"within\": 1}, \"yes_objects\": [7, 8]}, {\"text\": \"Is it on the inner part of the left side?\", \"predicate\": {\"all_of\": [{\"col_min\": 4}, {\"col_max\": 5}]}, \"yes_objects\": [0, 4]}]}",
+  "response": {
+   "questions": [
+    {
+     "text": "Is it a cup?",
+     "predicate": {
+      "attr": "type",
+      "value": "cup"
+     },
+     "yes_objects": [
+      0,
+      2,
+      4,
+      7,
+      8
+     ]
+    },
+    {
+     "text": "Is it on the left side of the counter?",
+     "predicate": {
+      "attr": "side",
+      "value": "left"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it red?",
+     "predicate": {
+      "attr": "color",
+      "value": "red"
+     },
+     "yes_objects": [
+      2,
+      3,
+      4,
+      9
+     ]
+    },
+    {
+     "text": "Is it green?",
+     "predicate": {
+      "attr": "color",
+      "value": "green"
+     },
+     "yes_objects": [
+      0,
+      1,
+      5,
+      7
+     ]
+    },
+    {
+     "text": "Is it a bowl?",
+     "predicate": {
+      "attr": "type",
+      "value": "bowl"
+     },
+     "yes_objects": [
+      5,
+      6,
+      9
+     ]
+    },
+    {
+     "text": "Is it blue?",
+     "predicate": {
+      "attr": "color",
+      "value": "blue"
+     },
+     "yes_objects": [
+      6,
+      8
+     ]
+    },
+    {
+     "text": "Is it the red cup on the far left?",
+     "predicate": {
+      "all_of": [
+       {
+        "attr": "color",
+        "value": "red"
+       },
+       {
+        "attr": "type",
+        "value": "cup"
+       },
+       {
+        "col_max": 2
+       }
+      ]
+     },
+     "yes_objects": [
+      2
+     ]
+    },
+    {
+     "text": "Is it in the very back row?",
+     "predicate": {
+      "row_max": 1
+     },
+     "yes_objects": [
+      3,
+      4,
+      6
+     ]
+    },
+    {
+     "text": "Is it near the front?",
+     "predicate": {
+      "row_min": 5
+     },
+     "yes_objects": [
+      1,
+      5,
+      7,
+      9
+     ]
+    },
+    {
+     "text": "Is it right next to the blue cup?",
+     "predicate": {
+      "near": 8,
+      "within": 1
+     },
+     "yes_objects": [
+      7,
+      8
+     ]
+    },
+    {
+     "text": "Is it on the inner part of the left side?",
+     "predicate": {
+      "all_of": [
+       {
+        "col_min": 4
+       },
+       {
+        "col_max": 5
+       }
+      ]
+     },
+     "yes_objects": [
+      0,
+      4
+     ]
+    }
+   ]
+  }
+ },
+ "5013": {
+  "provider": "claude-session",
+  "model": "claude-opus-5-5",
+  "note": "authored in a Claude session from the exact prompt in waa/llm.py; no API key was available",
+  "prompt_hash": "01a292484fe9aed8",
+  "created": "2026-11-30 17:51:15",
+  "raw": "{\"questions\": [{\"text\": \"Is it a cup?\", \"predicate\": {\"attr\": \"type\", \"value\": \"cup\"}, \"yes_objects\": [0, 1, 4]}, {\"text\": \"Is it on the left side of the counter?\", \"predicate\": {\"attr\": \"side\", \"value\": \"left\"}, \"yes_objects\": [0, 1, 2, 3, 4]}, {\"text\": \"Is it blue?\", \"predicate\": {\"attr\": \"color\", \"value\": \"blue\"}, \"yes_objects\": [0, 4, 6, 7]}, {\"text\": \"Is it green?\", \"predicate\": {\"attr\": \"color\", \"value\": \"green\"}, \"yes_objects\": [1, 2, 5, 9]}, {\"text\": \"Is it a bowl?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bowl\"}, \"yes_objects\": [2, 5, 6, 8]}, {\"text\": \"Is it a bottle?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bottle\"}, \"yes_objects\": [3, 7, 9]}, {\"text\": \"Is it the blue cup in the back corner?\", \"predicate\": {\"all_of\": [{\"attr\": \"color\", \"value\": \"blue\"}, {\"attr\": \"type\", \"value\": \"cup\"}, {\"row_max\": 2}]}, \"yes_objects\": [4]}, {\"text\": \"Is it toward the back of the counter?\", \"predicate\": {\"row_max\": 2}, \"yes_objects\": [4, 6, 7]}, {\"text\": \"Is it near the front?\", \"predicate\": {\"row_min\": 5}, \"yes_objects\": [1, 5, 9]}, {\"text\": \"Is it right next to the red bottle on the left?\", \"predicate\": {\"near\": 3, \"within\": 1}, \"yes_objects\": [0, 2, 3]}, {\"text\": \"Is it red?\", \"predicate\": {\"attr\": \"color\", \"value\": \"red\"}, \"yes_objects\": [3, 8]}]}",
+  "response": {
+   "questions": [
+    {
+     "text": "Is it a cup?",
+     "predicate": {
+      "attr": "type",
+      "value": "cup"
+     },
+     "yes_objects": [
+      0,
+      1,
+      4
+     ]
+    },
+    {
+     "text": "Is it on the left side of the counter?",
+     "predicate": {
+      "attr": "side",
+      "value": "left"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it blue?",
+     "predicate": {
+      "attr": "color",
+      "value": "blue"
+     },
+     "yes_objects": [
+      0,
+      4,
+      6,
+      7
+     ]
+    },
+    {
+     "text": "Is it green?",
+     "predicate": {
+      "attr": "color",
+      "value": "green"
+     },
+     "yes_objects": [
+      1,
+      2,
+      5,
+      9
+     ]
+    },
+    {
+     "text": "Is it a bowl?",
+     "predicate": {
+      "attr": "type",
+      "value": "bowl"
+     },
+     "yes_objects": [
+      2,
+      5,
+      6,
+      8
+     ]
+    },
+    {
+     "text": "Is it a bottle?",
+     "predicate": {
+      "attr": "type",
+      "value": "bottle"
+     },
+     "yes_objects": [
+      3,
+      7,
+      9
+     ]
+    },
+    {
+     "text": "Is it the blue cup in the back corner?",
+     "predicate": {
+      "all_of": [
+       {
+        "attr": "color",
+        "value": "blue"
+       },
+       {
+        "attr": "type",
+        "value": "cup"
+       },
+       {
+        "row_max": 2
+       }
+      ]
+     },
+     "yes_objects": [
+      4
+     ]
+    },
+    {
+     "text": "Is it toward the back of the counter?",
+     "predicate": {
+      "row_max": 2
+     },
+     "yes_objects": [
+      4,
+      6,
+      7
+     ]
+    },
+    {
+     "text": "Is it near the front?",
+     "predicate": {
+      "row_min": 5
+     },
+     "yes_objects": [
+      1,
+      5,
+      9
+     ]
+    },
+    {
+     "text": "Is it right next to the red bottle on the left?",
+     "predicate": {
+      "near": 3,
+      "within": 1
+     },
+     "yes_objects": [
+      0,
+      2,
+      3
+     ]
+    },
+    {
+     "text": "Is it red?",
+     "predicate": {
+      "attr": "color",
+      "value": "red"
+     },
+     "yes_objects": [
+      3,
+      8
+     ]
+    }
+   ]
+  }
+ },
+ "5014": {
+  "provider": "claude-session",
+  "model": "claude-opus-5-5",
+  "note": "authored in a Claude session from the exact prompt in waa/llm.py; no API key was available",
+  "prompt_hash": "a92394c85ddb5fe1",
+  "created": "2026-11-30 17:51:15",
+  "raw": "{\"questions\": [{\"text\": \"Is it a cup?\", \"predicate\": {\"attr\": \"type\", \"value\": \"cup\"}, \"yes_objects\": [0, 3, 4, 9]}, {\"text\": \"Is it on the left side of the counter?\", \"predicate\": {\"attr\": \"side\", \"value\": \"left\"}, \"yes_objects\": [0, 1, 2, 3, 4]}, {\"text\": \"Is it blue?\", \"predicate\": {\"attr\": \"color\", \"value\": \"blue\"}, \"yes_objects\": [2, 3, 5, 8]}, {\"text\": \"Is it a bottle?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bottle\"}, \"yes_objects\": [2, 6, 7, 8]}, {\"text\": \"Is it green?\", \"predicate\": {\"attr\": \"color\", \"value\": \"green\"}, \"yes_objects\": [0, 4, 6]}, {\"text\": \"Is it red?\", \"predicate\": {\"attr\": \"color\", \"value\": \"red\"}, \"yes_objects\": [1, 7, 9]}, {\"text\": \"Is it the green cup on the far-left edge?\", \"predicate\": {\"all_of\": [{\"attr\": \"color\", \"value\": \"green\"}, {\"attr\": \"type\", \"value\": \"cup\"}, {\"col_max\": 1}]}, \"yes_objects\": [0]}, {\"text\": \"Is it toward the back of the counter?\", \"predicate\": {\"row_max\": 3}, \"yes_objects\": [1, 3, 9]}, {\"text\": \"Is it in the front row of objects?\", \"predicate\": {\"row_min\": 6}, \"yes_objects\": [6, 7]}, {\"text\": \"Is it right next to the blue bottle on the left?\", \"predicate\": {\"near\": 2, \"within\": 1}, \"yes_objects\": [0, 2, 4]}, {\"text\": \"Is it a bowl?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bowl\"}, \"yes_objects\": [1, 5]}]}",
+  "response": {
+   "questions": [
+    {
+     "text": "Is it a cup?",
+     "predicate": {
+      "attr": "type",
+      "value": "cup"
+     },
+     "yes_objects": [
+      0,
+      3,
+      4,
+      9
+     ]
+    },
+    {
+     "text": "Is it on the left side of the counter?",
+     "predicate": {
+      "attr": "side",
+      "value": "left"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it blue?",
+     "predicate": {
+      "attr": "color",
+      "value": "blue"
+     },
+     "yes_objects": [
+      2,
+      3,
+      5,
+      8
+     ]
+    },
+    {
+     "text": "Is it a bottle?",
+     "predicate": {
+      "attr": "type",
+      "value": "bottle"
+     },
+     "yes_objects": [
+      2,
+      6,
+      7,
+      8
+     ]
+    },
+    {
+     "text": "Is it green?",
+     "predicate": {
+      "attr": "color",
+      "value": "green"
+     },
+     "yes_objects": [
+      0,
+      4,
+      6
+     ]
+    },
+    {
+     "text": "Is it red?",
+     "predicate": {
+      "attr": "color",
+      "value": "red"
+     },
+     "yes_objects": [
+      1,
+      7,
+      9
+     ]
+    },
+    {
+     "text": "Is it the green cup on the far-left edge?",
+     "predicate": {
+      "all_of": [
+       {
+        "attr": "color",
+        "value": "green"
+       },
+       {
+        "attr": "type",
+        "value": "cup"
+       },
+       {
+        "col_max": 1
+       }
+      ]
+     },
+     "yes_objects": [
+      0
+     ]
+    },
+    {
+     "text": "Is it toward the back of the counter?",
+     "predicate": {
+      "row_max": 3
+     },
+     "yes_objects": [
+      1,
+      3,
+      9
+     ]
+    },
+    {
+     "text": "Is it in the front row of objects?",
+     "predicate": {
+      "row_min": 6
+     },
+     "yes_objects": [
+      6,
+      7
+     ]
+    },
+    {
+     "text": "Is it right next to the blue bottle on the left?",
+     "predicate": {
+      "near": 2,
+      "within": 1
+     },
+     "yes_objects": [
+      0,
+      2,
+      4
+     ]
+    },
+    {
+     "text": "Is it a bowl?",
+     "predicate": {
+      "attr": "type",
+      "value": "bowl"
+     },
+     "yes_objects": [
+      1,
+      5
+     ]
+    }
+   ]
+  }
+ },
+ "5015": {
+  "provider": "claude-session",
+  "model": "claude-opus-5-5",
+  "note": "authored in a Claude session from the exact prompt in waa/llm.py; no API key was available",
+  "prompt_hash": "0691b9affa9d7623",
+  "created": "2026-11-30 17:51:15",
+  "raw": "{\"questions\": [{\"text\": \"Is it a bowl?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bowl\"}, \"yes_objects\": [0, 6, 7, 8]}, {\"text\": \"Is it on the left side of the counter?\", \"predicate\": {\"attr\": \"side\", \"value\": \"left\"}, \"yes_objects\": [0, 1, 2, 3, 4]}, {\"text\": \"Is it red?\", \"predicate\": {\"attr\": \"color\", \"value\": \"red\"}, \"yes_objects\": [3, 4, 8, 9]}, {\"text\": \"Is it blue?\", \"predicate\": {\"attr\": \"color\", \"value\": \"blue\"}, \"yes_objects\": [0, 1, 5, 6]}, {\"text\": \"Is it a cup?\", \"predicate\": {\"attr\": \"type\", \"value\": \"cup\"}, \"yes_objects\": [3, 4, 5]}, {\"text\": \"Is it a bottle?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bottle\"}, \"yes_objects\": [1, 2, 9]}, {\"text\": \"Is it the red cup at the front?\", \"predicate\": {\"all_of\": [{\"attr\": \"color\", \"value\": \"red\"}, {\"attr\": \"type\", \"value\": \"cup\"}, {\"row_min\": 5}]}, \"yes_objects\": [3]}, {\"text\": \"Is it toward the back of the counter?\", \"predicate\": {\"row_max\": 2}, \"yes_objects\": [6, 9]}, {\"text\": \"Is it in the front row of objects?\", \"predicate\": {\"row_min\": 6}, \"yes_objects\": [0, 3, 7]}, {\"text\": \"Is it on the far-right edge?\", \"predicate\": {\"col_min\": 13}, \"yes_objects\": [8, 9]}, {\"text\": \"Is it right next to the blue bottle?\", \"predicate\": {\"near\": 1, \"within\": 1}, \"yes_objects\": [1, 2]}]}",
+  "response": {
+   "questions": [
+    {
+     "text": "Is it a bowl?",
+     "predicate": {
+      "attr": "type",
+      "value": "bowl"
+     },
+     "yes_objects": [
+      0,
+      6,
+      7,
+      8
+     ]
+    },
+    {
+     "text": "Is it on the left side of the counter?",
+     "predicate": {
+      "attr": "side",
+      "value": "left"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it red?",
+     "predicate": {
+      "attr": "color",
+      "value": "red"
+     },
+     "yes_objects": [
+      3,
+      4,
+      8,
+      9
+     ]
+    },
+    {
+     "text": "Is it blue?",
+     "predicate": {
+      "attr": "color",
+      "value": "blue"
+     },
+     "yes_objects": [
+      0,
+      1,
+      5,
+      6
+     ]
+    },
+    {
+     "text": "Is it a cup?",
+     "predicate": {
+      "attr": "type",
+      "value": "cup"
+     },
+     "yes_objects": [
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "text": "Is it a bottle?",
+     "predicate": {
+      "attr": "type",
+      "value": "bottle"
+     },
+     "yes_objects": [
+      1,
+      2,
+      9
+     ]
+    },
+    {
+     "text": "Is it the red cup at the front?",
+     "predicate": {
+      "all_of": [
+       {
+        "attr": "color",
+        "value": "red"
+       },
+       {
+        "attr": "type",
+        "value": "cup"
+       },
+       {
+        "row_min": 5
+       }
+      ]
+     },
+     "yes_objects": [
+      3
+     ]
+    },
+    {
+     "text": "Is it toward the back of the counter?",
+     "predicate": {
+      "row_max": 2
+     },
+     "yes_objects": [
+      6,
+      9
+     ]
+    },
+    {
+     "text": "Is it in the front row of objects?",
+     "predicate": {
+      "row_min": 6
+     },
+     "yes_objects": [
+      0,
+      3,
+      7
+     ]
+    },
+    {
+     "text": "Is it on the far-right edge?",
+     "predicate": {
+      "col_min": 13
+     },
+     "yes_objects": [
+      8,
+      9
+     ]
+    },
+    {
+     "text": "Is it right next to the blue bottle?",
+     "predicate": {
+      "near": 1,
+      "within": 1
+     },
+     "yes_objects": [
+      1,
+      2
+     ]
+    }
+   ]
+  }
+ },
+ "5016": {
+  "provider": "claude-session",
+  "model": "claude-opus-5-5",
+  "note": "authored in a Claude session from the exact prompt in waa/llm.py; no API key was available",
+  "prompt_hash": "72650fd876aa6361",
+  "created": "2026-11-30 17:51:15",
+  "raw": "{\"questions\": [{\"text\": \"Is it blue?\", \"predicate\": {\"attr\": \"color\", \"value\": \"blue\"}, \"yes_objects\": [0, 1, 2, 4, 8]}, {\"text\": \"Is it on the left side of the counter?\", \"predicate\": {\"attr\": \"side\", \"value\": \"left\"}, \"yes_objects\": [0, 1, 2, 3, 4]}, {\"text\": \"Is it a bottle?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bottle\"}, \"yes_objects\": [2, 6, 8, 9]}, {\"text\": \"Is it red?\", \"predicate\": {\"attr\": \"color\", \"value\": \"red\"}, \"yes_objects\": [5, 6, 7]}, {\"text\": \"Is it a cup?\", \"predicate\": {\"attr\": \"type\", \"value\": \"cup\"}, \"yes_objects\": [0, 4, 5]}, {\"text\": \"Is it a bowl?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bowl\"}, \"yes_objects\": [1, 3, 7]}, {\"text\": \"Is it the blue cup toward the back?\", \"predicate\": {\"all_of\": [{\"attr\": \"color\", \"value\": \"blue\"}, {\"attr\": \"type\", \"value\": \"cup\"}, {\"row_max\": 3}]}, \"yes_objects\": [0]}, {\"text\": \"Is it toward the back of the counter?\", \"predicate\": {\"row_max\": 2}, \"yes_objects\": [0, 5, 8, 9]}, {\"text\": \"Is it near the front?\", \"predicate\": {\"row_min\": 5}, \"yes_objects\": [2, 4, 6]}, {\"text\": \"Is it green?\", \"predicate\": {\"attr\": \"color\", \"value\": \"green\"}, \"yes_objects\": [3, 9]}, {\"text\": \"Is it right next to the blue bottle on the left?\", \"predicate\": {\"near\": 2, \"within\": 1}, \"yes_objects\": [2, 4]}]}",
+  "response": {
+   "questions": [
+    {
+     "text": "Is it blue?",
+     "predicate": {
+      "attr": "color",
+      "value": "blue"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      4,
+      8
+     ]
+    },
+    {
+     "text": "Is it on the left side of the counter?",
+     "predicate": {
+      "attr": "side",
+      "value": "left"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it a bottle?",
+     "predicate": {
+      "attr": "type",
+      "value": "bottle"
+     },
+     "yes_objects": [
+      2,
+      6,
+      8,
+      9
+     ]
+    },
+    {
+     "text": "Is it red?",
+     "predicate": {
+      "attr": "color",
+      "value": "red"
+     },
+     "yes_objects": [
+      5,
+      6,
+      7
+     ]
+    },
+    {
+     "text": "Is it a cup?",
+     "predicate": {
+      "attr": "type",
+      "value": "cup"
+     },
+     "yes_objects": [
+      0,
+      4,
+      5
+     ]
+    },
+    {
+     "text": "Is it a bowl?",
+     "predicate": {
+      "attr": "type",
+      "value": "bowl"
+     },
+     "yes_objects": [
+      1,
+      3,
+      7
+     ]
+    },
+    {
+     "text": "Is it the blue cup toward the back?",
+     "predicate": {
+      "all_of": [
+       {
+        "attr": "color",
+        "value": "blue"
+       },
+       {
+        "attr": "type",
+        "value": "cup"
+       },
+       {
+        "row_max": 3
+       }
+      ]
+     },
+     "yes_objects": [
+      0
+     ]
+    },
+    {
+     "text": "Is it toward the back of the counter?",
+     "predicate": {
+      "row_max": 2
+     },
+     "yes_objects": [
+      0,
+      5,
+      8,
+      9
+     ]
+    },
+    {
+     "text": "Is it near the front?",
+     "predicate": {
+      "row_min": 5
+     },
+     "yes_objects": [
+      2,
+      4,
+      6
+     ]
+    },
+    {
+     "text": "Is it green?",
+     "predicate": {
+      "attr": "color",
+      "value": "green"
+     },
+     "yes_objects": [
+      3,
+      9
+     ]
+    },
+    {
+     "text": "Is it right next to the blue bottle on the left?",
+     "predicate": {
+      "near": 2,
+      "within": 1
+     },
+     "yes_objects": [
+      2,
+      4
+     ]
+    }
+   ]
+  }
+ },
+ "5017": {
+  "provider": "claude-session",
+  "model": "claude-opus-5-5",
+  "note": "authored in a Claude session from the exact prompt in waa/llm.py; no API key was available",
+  "prompt_hash": "4630ce632625fc75",
+  "created": "2026-11-30 17:51:15",
+  "raw": "{\"questions\": [{\"text\": \"Is it red?\", \"predicate\": {\"attr\": \"color\", \"value\": \"red\"}, \"yes_objects\": [0, 1, 2, 6]}, {\"text\": \"Is it on the left side of the counter?\", \"predicate\": {\"attr\": \"side\", \"value\": \"left\"}, \"yes_objects\": [0, 1, 2, 3, 4]}, {\"text\": \"Is it a bottle?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bottle\"}, \"yes_objects\": [2, 3, 4, 7]}, {\"text\": \"Is it a cup?\", \"predicate\": {\"attr\": \"type\", \"value\": \"cup\"}, \"yes_objects\": [1, 5, 6, 9]}, {\"text\": \"Is it blue?\", \"predicate\": {\"attr\": \"color\", \"value\": \"blue\"}, \"yes_objects\": [7, 8, 9]}, {\"text\": \"Is it green?\", \"predicate\": {\"attr\": \"color\", \"value\": \"green\"}, \"yes_objects\": [3, 4, 5]}, {\"text\": \"Is it the green bottle nearer the front?\", \"predicate\": {\"all_of\": [{\"attr\": \"color\", \"value\": \"green\"}, {\"attr\": \"type\", \"value\": \"bottle\"}, {\"row_min\": 4}]}, \"yes_objects\": [3]}, {\"text\": \"Is it in the very back row?\", \"predicate\": {\"row_max\": 1}, \"yes_objects\": [4, 6, 9]}, {\"text\": \"Is it a bowl?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bowl\"}, \"yes_objects\": [0, 8]}, {\"text\": \"Is it right next to the red bowl?\", \"predicate\": {\"near\": 0, \"within\": 1}, \"yes_objects\": [0, 1]}, {\"text\": \"Is it at the far right end?\", \"predicate\": {\"col_min\": 12}, \"yes_objects\": [5, 8, 9]}]}",
+  "response": {
+   "questions": [
+    {
+     "text": "Is it red?",
+     "predicate": {
+      "attr": "color",
+      "value": "red"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      6
+     ]
+    },
+    {
+     "text": "Is it on the left side of the counter?",
+     "predicate": {
+      "attr": "side",
+      "value": "left"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it a bottle?",
+     "predicate": {
+      "attr": "type",
+      "value": "bottle"
+     },
+     "yes_objects": [
+      2,
+      3,
+      4,
+      7
+     ]
+    },
+    {
+     "text": "Is it a cup?",
+     "predicate": {
+      "attr": "type",
+      "value": "cup"
+     },
+     "yes_objects": [
+      1,
+      5,
+      6,
+      9
+     ]
+    },
+    {
+     "text": "Is it blue?",
+     "predicate": {
+      "attr": "color",
+      "value": "blue"
+     },
+     "yes_objects": [
+      7,
+      8,
+      9
+     ]
+    },
+    {
+     "text": "Is it green?",
+     "predicate": {
+      "attr": "color",
+      "value": "green"
+     },
+     "yes_objects": [
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "text": "Is it the green bottle nearer the front?",
+     "predicate": {
+      "all_of": [
+       {
+        "attr": "color",
+        "value": "green"
+       },
+       {
+        "attr": "type",
+        "value": "bottle"
+       },
+       {
+        "row_min": 4
+       }
+      ]
+     },
+     "yes_objects": [
+      3
+     ]
+    },
+    {
+     "text": "Is it in the very back row?",
+     "predicate": {
+      "row_max": 1
+     },
+     "yes_objects": [
+      4,
+      6,
+      9
+     ]
+    },
+    {
+     "text": "Is it a bowl?",
+     "predicate": {
+      "attr": "type",
+      "value": "bowl"
+     },
+     "yes_objects": [
+      0,
+      8
+     ]
+    },
+    {
+     "text": "Is it right next to the red bowl?",
+     "predicate": {
+      "near": 0,
+      "within": 1
+     },
+     "yes_objects": [
+      0,
+      1
+     ]
+    },
+    {
+     "text": "Is it at the far right end?",
+     "predicate": {
+      "col_min": 12
+     },
+     "yes_objects": [
+      5,
+      8,
+      9
+     ]
+    }
+   ]
+  }
+ },
+ "5018": {
+  "provider": "claude-session",
+  "model": "claude-opus-5-5",
+  "note": "authored in a Claude session from the exact prompt in waa/llm.py; no API key was available",
+  "prompt_hash": "103e9079957d88a8",
+  "created": "2026-11-30 17:51:15",
+  "raw": "{\"questions\": [{\"text\": \"Is it green?\", \"predicate\": {\"attr\": \"color\", \"value\": \"green\"}, \"yes_objects\": [0, 3, 4, 7]}, {\"text\": \"Is it on the left side of the counter?\", \"predicate\": {\"attr\": \"side\", \"value\": \"left\"}, \"yes_objects\": [0, 1, 2, 3, 4]}, {\"text\": \"Is it a cup?\", \"predicate\": {\"attr\": \"type\", \"value\": \"cup\"}, \"yes_objects\": [1, 2, 4, 6]}, {\"text\": \"Is it a bottle?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bottle\"}, \"yes_objects\": [0, 3, 5, 8]}, {\"text\": \"Is it blue?\", \"predicate\": {\"attr\": \"color\", \"value\": \"blue\"}, \"yes_objects\": [1, 6, 8]}, {\"text\": \"Is it red?\", \"predicate\": {\"attr\": \"color\", \"value\": \"red\"}, \"yes_objects\": [2, 5, 9]}, {\"text\": \"Is it the green bottle in the very back row?\", \"predicate\": {\"all_of\": [{\"attr\": \"color\", \"value\": \"green\"}, {\"attr\": \"type\", \"value\": \"bottle\"}, {\"row_max\": 1}]}, \"yes_objects\": [3]}, {\"text\": \"Is it in the very back row?\", \"predicate\": {\"row_max\": 1}, \"yes_objects\": [3, 4, 5]}, {\"text\": \"Is it toward the front of the counter?\", \"predicate\": {\"row_min\": 3}, \"yes_objects\": [2, 7, 9]}, {\"text\": \"Is it right next to the blue cup on the right?\", \"predicate\": {\"near\": 6, \"within\": 1}, \"yes_objects\": [6, 7]}, {\"text\": \"Is it a bowl?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bowl\"}, \"yes_objects\": [7, 9]}]}",
+  "response": {
+   "questions": [
+    {
+     "text": "Is it green?",
+     "predicate": {
+      "attr": "color",
+      "value": "green"
+     },
+     "yes_objects": [
+      0,
+      3,
+      4,
+      7
+     ]
+    },
+    {
+     "text": "Is it on the left side of the counter?",
+     "predicate": {
+      "attr": "side",
+      "value": "left"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it a cup?",
+     "predicate": {
+      "attr": "type",
+      "value": "cup"
+     },
+     "yes_objects": [
+      1,
+      2,
+      4,
+      6
+     ]
+    },
+    {
+     "text": "Is it a bottle?",
+     "predicate": {
+      "attr": "type",
+      "value": "bottle"
+     },
+     "yes_objects": [
+      0,
+      3,
+      5,
+      8
+     ]
+    },
+    {
+     "text": "Is it blue?",
+     "predicate": {
+      "attr": "color",
+      "value": "blue"
+     },
+     "yes_objects": [
+      1,
+      6,
+      8
+     ]
+    },
+    {
+     "text": "Is it red?",
+     "predicate": {
+      "attr": "color",
+      "value": "red"
+     },
+     "yes_objects": [
+      2,
+      5,
+      9
+     ]
+    },
+    {
+     "text": "Is it the green bottle in the very back row?",
+     "predicate": {
+      "all_of": [
+       {
+        "attr": "color",
+        "value": "green"
+       },
+       {
+        "attr": "type",
+        "value": "bottle"
+       },
+       {
+        "row_max": 1
+       }
+      ]
+     },
+     "yes_objects": [
+      3
+     ]
+    },
+    {
+     "text": "Is it in the very back row?",
+     "predicate": {
+      "row_max": 1
+     },
+     "yes_objects": [
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "text": "Is it toward the front of the counter?",
+     "predicate": {
+      "row_min": 3
+     },
+     "yes_objects": [
+      2,
+      7,
+      9
+     ]
+    },
+    {
+     "text": "Is it right next to the blue cup on the right?",
+     "predicate": {
+      "near": 6,
+      "within": 1
+     },
+     "yes_objects": [
+      6,
+      7
+     ]
+    },
+    {
+     "text": "Is it a bowl?",
+     "predicate": {
+      "attr": "type",
+      "value": "bowl"
+     },
+     "yes_objects": [
+      7,
+      9
+     ]
+    }
+   ]
+  }
+ },
+ "5019": {
+  "provider": "claude-session",
+  "model": "claude-opus-5-5",
+  "note": "authored in a Claude session from the exact prompt in waa/llm.py; no API key was available",
+  "prompt_hash": "d7117f606fe94ae1",
+  "created": "2026-11-30 17:51:15",
+  "raw": "{\"questions\": [{\"text\": \"Is it a bottle?\", \"predicate\": {\"attr\": \"type\", \"value\": \"bottle\"}, \"yes_objects\": [0, 1, 2, 5, 8]}, {\"text\": \"Is it on the left side of the counter?\", \"predicate\": {\"attr\": \"side\", \"value\": \"left\"}, \"yes_objects\": [0, 1, 2, 3, 4]}, {\"text\": \"Is it blue?\", \"predicate\": {\"attr\": \"color\", \"value\": \"blue\"}, \"yes_objects\": [0, 2, 3, 6]}, {\"text\": \"Is it red?\", \"predicate\": {\"attr\": \"color\", \"value\": \"red\"}, \"yes_objects\": [1, 5, 7]}, {\"text\": \"Is it green?\", \"predicate\": {\"attr\": \"color\", \"value\": \"green\"}, \"yes_objects\": [4, 8, 9]}, {\"text\": \"Is it a cup?\", \"predicate\": {\"attr\": \"type\", \"value\": \"cup\"}, \"yes_objects\": [4, 6, 7]}, {\"text\": \"Is it the blue bottle at the back?\", \"predicate\": {\"all_of\": [{\"attr\": \"color\", \"value\": \"blue\"}, {\"attr\": \"type\", \"value\": \"bottle\"}, {\"row_max\": 2}]}, \"yes_objects\": [0]}, {\"text\": \"Is it toward the back of the counter?\", \"predicate\": {\"row_max\": 2}, \"yes_objects\": [0, 8]}, {\"text\": \"Is it in the front row of objects?\", \"predicate\": {\"row_min\": 6}, \"yes_objects\": [4, 9]}, {\"text\": \"Is it right next to the blue bowl?\", \"predicate\": {\"near\": 3, \"within\": 2}, \"yes_objects\": [2, 3]}, {\"text\": \"Is it at the far right end?\", \"predicate\": {\"col_min\": 12}, \"yes_objects\": [6, 7]}]}",
+  "response": {
+   "questions": [
+    {
+     "text": "Is it a bottle?",
+     "predicate": {
+      "attr": "type",
+      "value": "bottle"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      5,
+      8
+     ]
+    },
+    {
+     "text": "Is it on the left side of the counter?",
+     "predicate": {
+      "attr": "side",
+      "value": "left"
+     },
+     "yes_objects": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "text": "Is it blue?",
+     "predicate": {
+      "attr": "color",
+      "value": "blue"
+     },
+     "yes_objects": [
+      0,
+      2,
+      3,
+      6
+     ]
+    },
+    {
+     "text": "Is it red?",
+     "predicate": {
+      "attr": "color",
+      "value": "red"
+     },
+     "yes_objects": [
+      1,
+      5,
+      7
+     ]
+    },
+    {
+     "text": "Is it green?",
+     "predicate": {
+      "attr": "color",
+      "value": "green"
+     },
+     "yes_objects": [
+      4,
+      8,
+      9
+     ]
+    },
+    {
+     "text": "Is it a cup?",
+     "predicate": {
+      "attr": "type",
+      "value": "cup"
+     },
+     "yes_objects": [
+      4,
+      6,
+      7
+     ]
+    },
+    {
+     "text": "Is it the blue bottle at the back?",
+     "predicate": {
+      "all_of": [
+       {
+        "attr": "color",
+        "value": "blue"
+       },
+       {
+        "attr": "type",
+        "value": "bottle"
+       },
+       {
+        "row_max": 2
+       }
+      ]
+     },
+     "yes_objects": [
+      0
+     ]
+    },
+    {
+     "text": "Is it toward the back of the counter?",
+     "predicate": {
+      "row_max": 2
+     },
+     "yes_objects": [
+      0,
+      8
+     ]
+    },
+    {
+     "text": "Is it in the front row of objects?",
+     "predicate": {
+      "row_min": 6
+     },
+     "yes_objects": [
+      4,
+      9
+     ]
+    },
+    {
+     "text": "Is it right next to the blue bowl?",
+     "predicate": {
+      "near": 3,
+      "within": 2
+     },
+     "yes_objects": [
+      2,
+      3
+     ]
+    },
+    {
+     "text": "Is it at the far right end?",
+     "predicate": {
+      "col_min": 12
+     },
+     "yes_objects": [
+      6,
+      7
+     ]
+    }
+   ]
+  }
+ }
+}
