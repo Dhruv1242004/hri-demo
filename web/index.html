@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch, Ask, or Act?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a lab control panel, precise and calm; the simulation is the page.
+   IDEA: the robot's console: a top-down counter on the left, its readout and belief gauges on the right.
+   PICTURE: the live 15x15 counter with objects, the walking person, the robot and its fetch path.
+   COLOUR and TYPE: steel panel, white instrument faces, black ink, alarm red only for Act; Inter Tight + Inter.
+   LAYOUT: board and readout side by side, controls under them, policy comparison and notes below. */
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--face:light-dark(#ffffff,#1f2428);--ink:light-dark(#0d0f11,#e8ecef);
+--mute:light-dark(#56606a,#9aa5af);--line:light-dark(#c2cad1,#323a41);--block:light-dark(#8b949c,#4b545c);--cell:light-dark(#f3f5f7,#252b30);
+--act:#e8251a;--ask:light-dark(#0d0f11,#ffffff);--watch:light-dark(#56606a,#9aa5af);--red:#d9473b;--blue:#2f6fd0;--green:#23955f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1320px;margin:0 auto}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:26px;margin-bottom:6px}
+.lede{max-width:70ch;margin:10px 0 0;color:var(--mute)}
+.sim{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;padding-top:0}
+.panel{background:var(--face);border:1px solid var(--line);border-radius:10px;padding:16px}
+.board{aspect-ratio:1;width:100%;display:block;cursor:pointer;touch-action:manipulation}
+.board .obj{cursor:pointer}
+.read .act{font:600 40px/1 "Inter Tight",sans-serif;letter-spacing:.01em}
+.read .detail{min-height:3.1em;margin:6px 0 10px;font-size:16px}
+.read small,.note{color:var(--mute);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;white-space:nowrap}
+.chip b{font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stat{border-top:2px solid var(--ink);padding-top:4px}.stat span{display:block;font-size:13px;color:var(--mute)}
+.stat strong{font:600 24px/1.1 "Inter Tight",sans-serif;white-space:nowrap}
+.bel{display:grid;gap:4px}
+.row{display:grid;grid-template-columns:11.5em minmax(0,1fr) 3.2em;align-items:center;gap:8px;font-size:13px}
+.row .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row.top .lbl{font-weight:600}
+.row .trk{height:14px;background:var(--cell);border-radius:3px;overflow:hidden}
+.row .bar{height:100%;border-radius:3px;transition:width .35s}
+.row .v{text-align:right;font-variant-numeric:tabular-nums}
+.row.goal .lbl::after{content:"  goal";color:var(--act);font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button,select{font:500 16px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--face);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--face);border-color:var(--ink)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.pad{display:none;grid-template-columns:repeat(3,52px);gap:6px;margin-top:12px;justify-content:start}.pad.on{display:grid}
+.pad button{padding:0;font-size:20px}.pad .sp{visibility:hidden}
+.askbox{display:none;border:2px solid var(--ink);border-radius:10px;padding:12px;margin:0 0 12px}.askbox.on{display:block}
+.askbox p{margin:0 0 10px;font:600 20px/1.25 "Inter Tight",sans-serif}.askbox .ctl{margin:0}
+.man{display:none;gap:8px;flex-wrap:wrap;margin-top:10px}.man.on{display:flex}
+.man button[data-a=act]{border-color:var(--act);color:var(--act)}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px 22px}
+.grp>span{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{min-height:40px;padding:0 12px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--face);border-color:var(--ink)}
+.grp select{width:100%}
+.log{max-height:230px;overflow:auto;font-size:14px;margin:0;padding:0;list-style:none}
+.log li{padding:5px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:3.2em 4.6em minmax(0,1fr);gap:6px}
+.log .t{color:var(--mute);font-variant-numeric:tabular-nums}
+.cmp{display:grid;gap:10px;margin-top:12px}
+.crow{display:grid;grid-template-columns:13em minmax(0,1fr) minmax(0,1.2fr) 5em;gap:12px;align-items:center;font-size:14px}
+.crow.h{color:var(--mute);font-size:13px}
+.out{display:flex;height:16px;border-radius:3px;overflow:hidden}
+.out i{display:block;height:100%}
+.rw{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rw .trk{flex:1;height:10px;background:var(--cell);position:relative;border-radius:3px}
+.rw .trk i{position:absolute;top:0;bottom:0;background:var(--ink);border-radius:3px}
+.rw .trk em{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--mute)}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute)}.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px}
+.notes p{margin:4px 0 0;max-width:62ch}.notes h3{font:600 17px "Inter Tight",sans-serif;margin:0}
+.lower{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.sim,.lower{grid-template-columns:minmax(0,1fr)}.crow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.crow .rw{grid-column:1/-1}.crow.h{display:none}}
+@media(max-width:600px){.read .act{font-size:32px}.row{grid-template-columns:9em minmax(0,1fr) 3em}}
+@media(prefers-reduced-motion:reduce){.row .bar{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+<h1>Watch, Ask, or Act?</h1>
+<p class="lede">A robot watches a person walk toward one of 10 look-alike objects on a kitchen counter. Each step it fuses the person's movement and any yes/no answer into a belief, then decides: keep watching, ask the most informative question, or fetch. Click an object to set the person's goal and an empty cell to set where they start, then press Play. Or switch to <b>You are the person</b>: walk with the arrow keys and answer the robot's questions yourself.</p>
+</header>
+
+<main class="band sim" style="padding-top:0">
+<section class="panel" aria-label="Kitchen counter">
+<svg class="board" id="board" viewBox="-0.5 -0.5 15 15" role="img" aria-label="Grid world"></svg>
+<div class="key" style="margin-top:8px"><span>● cup</span><span>■ bowl</span><span>▲ bottle</span><span>dark cells: blocked</span><span>✚ robot (home)</span><span>⬤ person (click an empty cell to start there)</span></div>
+<div class="ctl">
+<button class="pri" id="play">Play</button><button id="step">Step</button><button id="reset">Restart</button><button id="new">New person</button>
+</div>
+<div class="pad" id="pad" aria-label="Walk"><span class="sp"></span><button data-m="0" aria-label="Up">↑</button><span class="sp"></span><button data-m="2" aria-label="Left">←</button><button data-m="1" aria-label="Down">↓</button><button data-m="3" aria-label="Right">→</button></div>
+<p class="note" id="youhint" style="display:none;margin:8px 0 0">Your goal is circled; the robot cannot see it. Walk toward it with the arrow keys (or W A S D, or the pad). Each move is one step: the robot watches, asks, or fetches.</p>
+<div class="man" id="man"><button data-a="watch">Watch</button><button data-a="ask">Ask</button><button data-a="act">Act</button><span class="note" id="hint" style="align-self:center"></span></div>
+</section>
+
+<section class="panel read" aria-live="polite">
+<small id="when">Step 0</small>
+<div class="act" id="act">Ready</div>
+<div class="askbox" id="askbox"><p id="askq"></p><div class="ctl"><button class="pri" data-y="1">Yes</button><button data-y="0">No</button><span class="note" style="align-self:center">Answer for your goal, or test it with a wrong answer.</span></div></div>
+<div class="detail" id="detail">The robot starts with equal belief in all 10 objects.</div>
+<div class="stats">
+<div class="stat"><span>Reward</span><strong id="rew">0.0</strong></div>
+<div class="stat"><span>Questions</span><strong id="nq">0</strong></div>
+<div class="stat"><span>Steps</span><strong id="st">0</strong></div>
+</div>
+<div class="chips" id="chips"></div>
+<div class="bel" id="bel"></div>
+</section>
+</main>
+
+<section class="band lower" style="padding-top:0">
+<div class="panel">
+<h2>Settings</h2>
+<p class="note" style="margin:0 0 12px">The learned policy was solved for exactly these settings in the project; changing any of them restarts the episode.</p>
+<div class="set">
+<div class="grp"><span>Who plays the person</span><div class="seg" id="who"></div></div>
+<div class="grp"><span>Robot's policy</span><div class="seg" id="pol"></div></div>
+<div class="grp"><span>Question source</span><div class="seg" id="qs"></div></div>
+<div class="grp"><span>Person predictability β (higher = more direct walking)</span><div class="seg" id="beta"></div></div>
+<div class="grp"><span>Answer error rate ε</span><div class="seg" id="eps"></div></div>
+<div class="grp"><span>Interruption cost c (k-th question costs k·c)</span><div class="seg" id="cost"></div></div>
+<div class="grp"><span>Counter layout (20 unseen test layouts)</span><select id="lay" aria-label="Layout"></select></div>
+<div class="grp"><span>Show the person's goal</span><div class="seg" id="show"></div></div>
+</div>
+</div>
+<div class="panel">
+<h2>Episode log</h2>
+<div class="ctl" style="margin:4px 0 8px"><button id="dl">Download log</button><button id="cp">Copy log</button><span class="note" id="cpmsg" style="align-self:center"></span></div>
+<ol class="log" id="log"></ol>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="panel">
+<h2>Compare policies on the same people</h2>
+<p class="note" style="margin:0">Runs every policy on the same <span id="nEp">300</span> people (same layouts, goals, walks and answer errors) with the settings above. Reward: +10 correct, −10 wrong, −4 too late, −0.2 per step, −k·c for the k-th question.</p>
+<div class="ctl"><button class="pri" id="run">Run comparison</button><select id="n" aria-label="Number of people"><option>100</option><option selected>300</option><option>1000</option></select><span class="note" id="prog" style="align-self:center"></span></div>
+<div class="key" style="margin-top:12px"><span><i style="background:var(--green)"></i>correct</span><span><i style="background:var(--act)"></i>wrong fetch</span><span><i style="background:var(--block)"></i>too late</span><span>| marks reward 0</span></div>
+<div class="cmp" id="cmp"></div>
+</div>
+</section>
+
+<section class="band notes" style="padding-top:0">
+<div><h3>Belief</h3><p>b(g) ∝ P(move | goal) · P(answer | goal, question) · b(g). The person moves Boltzmann-rationally, P(move) ∝ exp(−β(1 + distance to goal after the move)), and answers wrongly with probability ε.</p></div>
+<div><h3>Which question</h3><p>The robot asks the yes/no question with the highest expected information gain, H(b) − Σ P(y) H(b | y). Templates: type, color, side. LLM questions add position and "next to" questions that can tell look-alike objects apart.</p></div>
+<div><h3>Watch, ask or act</h3><p>The learned policy looks up a 108-state summary (top confidence, plausible objects, questions asked, the person's distance to the top object), solved by value iteration on 20 training layouts. The layouts here were never used in training.</p></div>
+<div><h3>Same model as the report</h3><p>This page runs a JavaScript port of the project's Python code, checked step by step against 40 Python episodes. Its random numbers differ from Python's, so a comparison here lands near, not exactly on, the report's numbers (shown as "report" for template questions).</p></div>
+</section>
+
+<script type="application/json" id="data">{"layouts":[{"seed":5000,"obj":[[3,2],[5,4],[4,2],[1,3],[4,5],[5,9],[1,9],[2,11],[3,13],[5,10]],"type":["bottle","bottle","bottle","bottle","bowl","bowl","cup","cup","cup","bottle"],"color":["blue","red","green","blue","red","green","green","blue","red","red"],"side":["left","left","left","left","left","right","right","right","right","right"],"free":"111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110111101111111110110111111111111111111101111111011111111111111111111111111111111111111111111111111111111111111111111111","starts":[[13,0],[13,1],[13,2],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11],[13,12],[13,13],[13,14],[14,0],[14,1],[14,2],[14,3],[14,4],[14,5],[14,6],[14,8],[14,9],[14,10],[14,11],[14,12],[14,13],[14,14]],"llm":{"text":["Is it a bottle?","Is it on the left side of the counter?","Is it red?","Is it a cup?","Is it green?","Is it toward the back of the counter?","Is it the blue bottle at the very back?","Is it toward the front of the counter?","Is it right next to the green bottle?","Is it blue?","Is it at the far right end?","Is it a bowl?"],"rob":["1111000001","1111100000","0100100011","0000001110","0010011000","0001001100","0001000000","0110110001","1010000000","1001000100","0000000110","0000110000"],"tru":["1111000001","1111100000","0100100011","0000001110","0010011000","0001001100","0001000000","0110110001","1010000000","1001000100","0000000110","0000110000"]}},{"seed":5001,"obj":[[5,1],[3,1],[1,1],[2,4],[4,3],[6,13],[3,13],[4,12],[1,10],[3,11]],"type":["bottle","bowl","bottle","cup","bottle","cup","bowl","cup","cup","bottle"],"color":["green","blue","green","green","blue","red","green","blue","green","red"],"side":["left","left","left","left","left","right","right","right","right","right"],"free":"111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111101111111111111111111111111110111110101111111111111111111111111111111111111111111111111111111111111111111111111111111","starts":[[13,0],[13,1],[13,2],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11],[13,12],[13,13],[13,14],[14,0],[14,1],[14,2],[14,3],[14,4],[14,5],[14,6],[14,8],[14,9],[14,10],[14,11],[14,12],[14,13],[14,14]],"llm":{"text":["Is it a bottle?","Is it on the left side of the counter?","Is it green?","Is it a cup?","Is it red?","Is it toward the back of the counter?","Is it the green bottle nearer the front?","Is it toward the front of the counter?","Is it right next to the blue bowl?","Is it at the far right end?","Is it a bowl?"],"rob":["1010100001","1111100000","1011001010","0001010110","0000010001","0011000010","1000000000","1000110100","1110000000","0000011100","0100001000"],"tru":["1010100001","1111100000","1011001010","0001010110","0000010001","0011000010","1000000000","1000110100","1110000000","0000011100","0100001000"]}},{"seed":5002,"obj":[[2,5],[3,1],[6,1],[4,1],[5,5],[2,12],[5,13],[5,9],[3,10],[1,13]],"type":["bowl","bottle","bottle","bottle","bottle","cup","cup","cup","bowl","bowl"],"color":["blue","green","red","blue","green","green","red","blue","blue","green"],"side":["left","left","left","left","left","right","right","right","right","right"],"free":"111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111101111111111111010111111111111111011111111111110111101111111111111111111111111111111111111111111111111111111111111111","starts":[[13,0],[13,1],[13,2],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11],[13,12],[13,13],[13,14],[14,0],[14,1],[14,2],[14,3],[14,4],[14,5],[14,6],[14,8],[14,9],[14,10],[14,11],[14,12],[14,13],[14,14]],"llm":{"text":["Is it a bottle?","Is it on the left side of the counter?","Is it a cup?","Is it blue?","Is it green?","Is it red?","Is it along the far-left edge?","Is it toward the back of the counter?","Is it the green bottle at the back?","Is it in the front row of objects?","Is it a bowl?"],"rob":["0111100000","1111100000","0000011100","1001000110","0100110001","0010001000","0111000000","1100010011","0100000000","0010101100","1000000011"],"tru":["0111100000","1111100000","0000011100","1001000110","0100110001","0010001000","0111000000","1100010011","0100000000","0010101100","1000000011"]}},{"seed":5003,"obj":[[2,5],[4,3],[6,5],[4,5],[4,4],[3,13],[1,12],[4,11],[6,13],[4,12]],"type":["bowl","cup","bowl","bottle","bowl","cup","bottle","bottle","bowl","bottle"],"color":["blue","green","green","red","blue","blue","green","blue","red","red"],"side":["left","left","left","left","left","right","right","right","right","right"],"free":"111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110111111111111011011111111111111101111111111111011011111111111111111111111111111111111111111111111111111111111111111","starts":[[13,0],[13,1],[13,2],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11],[13,12],[13,13],[13,14],[14,0],[14,1],[14,2],[14,3],[14,4],[14,5],[14,6],[14,8],[14,9],[14,10],[14,11],[14,12],[14,13],[14,14]],"llm":{"text":["Is it a bowl?","Is it on the left side of the counter?","Is it blue?","Is it a bottle?","Is it red?","Is it green?","Is it the blue bowl at the back?","Is it toward the back of the counter?","Is it at the front of the counter?","Is it right next to the red bottle on the left?","Is it at the far right end?"],"rob":["1010100010","1111100000","1000110100","0001001101","0001000011","0110001000","1000000000","1000011000","0010000010","0001100000","0000011011"],"tru":["1010100010","1111100000","1000110100","0001001101","0001000011","0110001000","1000000000","1000011000","0010000010","0001100000","0000011011"]}},{"seed":5004,"obj":[[3,3],[1,3],[3,1],[4,2],[5,3],[1,13],[3,10],[6,12],[6,9],[1,11]],"type":["bowl","bottle","bowl","bottle","bottle","cup","bowl","cup","bowl","bottle"],"color":["red","red","blue","blue","red","green","green","red","blue","green"],"side":["left","left","left","left","left","right","right","right","right","right"],"free":"111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110111011011111111011111111111110111101111111111111111111111111111111111111111111111111111111111111111111111111111111111","starts":[[13,0],[13,1],[13,2],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11],[13,12],[13,13],[13,14],[14,0],[14,1],[14,2],[14,3],[14,4],[14,5],[14,6],[14,8],[14,9],[14,10],[14,11],[14,12],[14,13],[14,14]],"llm":{"text":["Is it a bottle?","Is it on the left side of the counter?","Is it red?","Is it a bowl?","Is it green?","Is it a cup?","Is it the red bottle at the back?","Is it in the very back row?","Is it near the front?","Is it right next to the blue bottle?","Is it in the middle of the right side?"],"rob":["0101100001","1111100000","1100100100","1010001010","0000011001","0000010100","0100000000","0100010001","0000100110","1011100000","0000001001"],"tru":["0101100001","1111100000","1100100100","1010001010","0000011001","0000010100","0100000000","0100010001","0000100110","1011100000","0000001001"]}},{"seed":5005,"obj":[[4,1],[2,3],[1,4],[2,5],[5,4],[5,9],[1,10],[6,11],[4,12],[5,10]],"type":["cup","bowl","bowl","bowl","bottle","bottle","bottle","cup","cup","bowl"],"color":["green","blue","red","red","red","green","blue","blue","red","blue"],"side":["left","left","left","left","left","right","right","right","right","right"],"free":"111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100111111111101101111111111101111110111111111111111111111111111111111111111111111111111111111111111","starts":[[13,0],[13,1],[13,2],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11],[13,12],[13,13],[13,14],[14,0],[14,1],[14,2],[14,3],[14,4],[14,5],[14,6],[14,8],[14,9],[14,10],[14,11],[14,12],[14,13],[14,14]],"llm":{"text":["Is it a bowl?","Is it on the left side of the counter?","Is it red?","Is it blue?","Is it a cup?","Is it a bottle?","Is it the red bowl in the very back row?","Is it toward the back of the counter?","Is it on the inner part of the left side?","Is it near the front?","Is it right next to the blue bowl on the right?"],"rob":["0111000001","1111100000","0011100010","0100001101","1000000110","0000111000","0010000000","0111001000","0011100000","0000110101","0000010101"],"tru":["0111000001","1111100000","0011100010","0100001101","1000000110","0000111000","0010000000","0111001000","0011100000","0000110101","0000010101"]}},{"seed":5006,"obj":[[2,1],[3,2],[1,2],[3,5],[3,4],[1,10],[5,12],[6,13],[1,11],[5,13]],"type":["cup","cup","bottle","cup","bowl","bottle","cup","bowl","bottle","bottle"],"color":["red","blue","blue","red","red","red","green","green","green","blue"],"side":["left","left","left","left","left","right","right","right","right","right"],"free":"111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111101111111111111011010111111111101111111111111111111111111111111111111111111111111111111111111111111111111111111111","starts":[[13,0],[13,1],[13,2],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11],[13,12],[13,13],[13,14],[14,0],[14,1],[14,2],[14,3],[14,4],[14,5],[14,6],[14,8],[14,9],[14,10],[14,11],[14,12],[14,13],[14,14]],"llm":{"text":["Is it a cup?","Is it on the left side of the counter?","Is it red?","Is it a bottle?","Is it green?","Is it blue?","Is it the red cup at the far left?","Is it in the very back row?","Is it near the front?","Is it right next to the red bowl?","Is it in the two leftmost columns?"],"rob":["1101001000","1111100000","1001110000","0010010011","0000001110","0110000001","1000000000","0010010010","0000001101","0001100000","1110000000"],"tru":["1101001000","1111100000","1001110000","0010010011","0000001110","0110000001","1000000000","0010010010","0000001101","0001100000","1110000000"]}},{"seed":5007,"obj":[[5,3],[3,2],[3,4],[5,1],[6,1],[4,12],[5,12],[4,11],[2,9],[6,10]],"type":["bowl","bowl","cup","cup","bowl","bottle","cup","bowl","cup","bottle"],"color":["green","blue","green","green","red","green","red","red","blue","blue"],"side":["left","left","left","left","left","right","right","right","right","right"],"free":"111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110111111111111111111111111111110011111111011110111110111111111111111111111111111111111111111111111111111111111111111111","starts":[[13,0],[13,1],[13,2],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11],[13,12],[13,13],[13,14],[14,0],[14,1],[14,2],[14,3],[14,4],[14,5],[14,6],[14,8],[14,9],[14,10],[14,11],[14,12],[14,13],[14,14]],"llm":{"text":["Is it a bowl?","Is it on the left side of the counter?","Is it green?","Is it a cup?","Is it red?","Is it blue?","Is it the green cup toward the back?","Is it toward the back of the counter?","Is it in the front row of objects?","Is it along the far-left edge?","Is it right next to the red bowl on the right?"],"rob":["1100100100","1111100000","1011010000","0011001010","0000101100","0100000011","0010000000","0110000010","0000100001","0001100000","0000010100"],"tru":["1100100100","1111100000","1011010000","0011001010","0000101100","0100000011","0010000000","0110000010","0000100001","0001100000","0000010100"]}},{"seed":5008,"obj":[[6,1],[5,4],[5,5],[2,3],[3,2],[3,10],[2,10],[6,12],[5,12],[1,13]],"type":["cup","bowl","bottle","cup","bowl","cup","bowl","cup","bowl","bottle"],"color":["blue","green","red","red","green","green","blue","red","red","green"],"side":["left","left","left","left","left","right","right","right","right","right"],"free":"111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110111111101111111101111111111111110110011111111111111111111111111111111111111111111111111111111111111111111111111111111","starts":[[13,0],[13,1],[13,2],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11],[13,12],[13,13],[13,14],[14,0],[14,1],[14,2],[14,3],[14,4],[14,5],[14,6],[14,8],[14,9],[14,10],[14,11],[14,12],[14,13],[14,14]],"llm":{"text":["Is it a cup?","Is it on the left side of the counter?","Is it green?","Is it red?","Is it a bowl?","Is it blue?","Is it the green bowl nearer the front?","Is it toward the back of the counter?","Is it in the front row of objects?","Is it right next to the red bottle?","Is it at the far right end?"],"rob":["1001010100","1111100000","0100110001","0011000110","0100101010","1000001000","0100000000","0001111001","1000000100","0110000000","0000000111"],"tru":["1001010100","1111100000","0100110001","0011000110","0100101010","1000001000","0100000000","0001111001","1000000100","0110000000","0000000111"]}},{"seed":5009,"obj":[[3,4],[6,1],[3,3],[1,1],[5,5],[3,13],[2,11],[1,9],[6,11],[1,12]],"type":["bottle","bottle","cup","cup","cup","bowl","bottle","bottle","cup","bowl"],"color":["green","blue","red","red","green","red","red","blue","blue","blue"],"side":["left","left","left","left","left","right","right","right","right","right"],"free":"111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111011110111111111101111011111111110011111111111111111111111111111111111111111111111111111111111111111111111111111111111","starts":[[13,0],[13,1],[13,2],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11],[13,12],[13,13],[13,14],[14,0],[14,1],[14,2],[14,3],[14,4],[14,5],[14,6],[14,8],[14,9],[14,10],[14,11],[14,12],[14,13],[14,14]],"llm":{"text":["Is it a cup?","Is it on the left side of the counter?","Is it red?","Is it a bottle?","Is it blue?","Is it green?","Is it the red cup in the back corner?","Is it in the very back row?","Is it near the front?","Is it right next to the green bottle?","Is it at the far right end?"],"rob":["0011100010","1111100000","0011011000","1100001100","0100000111","1000100000","0001000000","0001000101","0100100010","1010000000","0000010001"],"tru":["0011100010","1111100000","0011011000","1100001100","0100000111","1000100000","0001000000","0001000101","0100100010","1010000000","0000010001"]}},{"seed":5010,"obj":[[2,1],[5,1],[1,1],[2,4],[1,3],[6,10],[5,9],[4,13],[3,12],[3,10]],"type":["cup","cup","bowl","bowl","bowl","cup","bottle","bottle","cup","bowl"],"color":["blue","green","blue","blue","red","green","green","blue","red","green"],"side":["left","left","left","left","left","right","right","right","right","right"],"free":"111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111101111111111111011110111110111111101111110111111111111111111111111111111111111111111111111111111111111111111111111","starts":[[13,0],[13,1],[13,2],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11],[13,12],[13,13],[13,14],[14,0],[14,1],[14,2],[14,3],[14,4],[14,5],[14,6],[14,8],[14,9],[14,10],[14,11],[14,12],[14,13],[14,14]],"llm":{"text":["Is it a bowl?","Is it on the left side of the counter?","Is it blue?","Is it a cup?","Is it green?","Is it red?","Is it the blue bowl in the far-left corner?","Is it in the very back row?","Is it near the front?","Is it right next to the green bottle?","Is it along the far-left edge?"],"rob":["0011100001","1111100000","1011000100","1100010010","0100011001","0000100010","0010000000","0010100000","0100011000","0000011000","1110000000"],"tru":["0011100001","1111100000","1011000100","1100010010","0100011001","0000100010","0010000000","0010100000","0100011000","0000011000","1110000000"]}},{"seed":5011,"obj":[[2,1],[3,5],[4,3],[1,1],[5,2],[3,13],[5,12],[3,12],[2,13],[4,11]],"type":["bowl","bowl","cup","bowl","bottle","cup","bowl","cup","bottle","bowl"],"color":["blue","red","blue","red","blue","green","green","red","green","blue"],"side":["left","left","left","left","left","right","right","right","right","right"],"free":"111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111101111011111111101111111111101111111111111100111111111111111111111111111111111111111111111111111111111111111111111","starts":[[13,0],[13,1],[13,2],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11],[13,12],[13,13],[13,14],[14,0],[14,1],[14,2],[14,3],[14,4],[14,5],[14,6],[14,8],[14,9],[14,10],[14,11],[14,12],[14,13],[14,14]],"llm":{"text":["Is it a bowl?","Is it on the left side of the counter?","Is it blue?","Is it red?","Is it green?","Is it a cup?","Is it the red bowl in the back corner?","Is it toward the back of the counter?","Is it toward the front of the counter?","Is it on the far-right edge?","Is it right next to the red cup?"],"rob":["1101001001","1111100000","1010100001","0101000100","0000011010","0010010100","0001000000","1001000010","0010101001","0000010010","0000010100"],"tru":["1101001001","1111100000","1010100001","0101000100","0000011010","0010010100","0001000000","1001000010","0010101001","0000010010","0000010100"]}},{"seed":5012,"obj":[[3,5],[5,3],[2,1],[1,1],[1,4],[6,9],[1,13],[5,11],[4,11],[5,13]],"type":["cup","bottle","cup","bottle","cup","bowl","bowl","cup","cup","bowl"],"color":["green","green","red","red","red","green","blue","green","blue","red"],"side":["left","left","left","left","left","right","right","right","right","right"],"free":"111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111011110111111111011111111111101111111011111111111111111111111111111111111111111111111111111111111111","starts":[[13,0],[13,1],[13,2],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11],[13,12],[13,13],[13,14],[14,0],[14,1],[14,2],[14,3],[14,4],[14,5],[14,6],[14,8],[14,9],[14,10],[14,11],[14,12],[14,13],[14,14]],"llm":{"text":["Is it a cup?","Is it on the left side of the counter?","Is it red?","Is it green?","Is it a bowl?","Is it blue?","Is it the red cup on the far left?","Is it in the very back row?","Is it near the front?","Is it right next to the blue cup?","Is it on the inner part of the left side?"],"rob":["1010100110","1111100000","0011100001","1100010100","0000011001","0000001010","0010000000","0001101000","0100010101","0000000110","1000100000"],"tru":["1010100110","1111100000","0011100001","1100010100","0000011001","0000001010","0010000000","0001101000","0100010101","0000000110","1000100000"]}},{"seed":5013,"obj":[[4,3],[6,3],[3,4],[3,3],[2,1],[5,11],[2,10],[1,11],[3,10],[6,9]],"type":["cup","cup","bowl","bottle","cup","bowl","bowl","bottle","bowl","bottle"],"color":["blue","green","green","red","blue","green","blue","blue","red","green"],"side":["left","left","left","left","left","right","right","right","right","right"],"free":"111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100111101111111011011111111111111111101111111111111111111111111111111111111111111111111111111111111111","starts":[[13,0],[13,1],[13,2],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11],[13,12],[13,13],[13,14],[14,0],[14,1],[14,2],[14,3],[14,4],[14,5],[14,6],[14,8],[14,9],[14,10],[14,11],[14,12],[14,13],[14,14]],"llm":{"text":["Is it a cup?","Is it on the left side of the counter?","Is it blue?","Is it green?","Is it a bowl?","Is it a bottle?","Is it the blue cup in the back corner?","Is it toward the back of the counter?","Is it near the front?","Is it right next to the red bottle on the left?","Is it red?"],"rob":["1100100000","1111100000","1000101100","0110010001","0010011010","0001000101","0000100000","0000101100","0100010001","1011000000","0001000010"],"tru":["1100100000","1111100000","1000101100","0110010001","0010011010","0001000101","0000100000","0000101100","0100010001","1011000000","0001000010"]}},{"seed":5014,"obj":[[4,1],[2,1],[4,2],[3,3],[5,2],[5,12],[6,11],[6,9],[4,10],[3,9]],"type":["cup","bowl","bottle","cup","cup","bowl","bottle","bottle","bottle","cup"],"color":["green","red","blue","blue","green","blue","green","red","blue","red"],"side":["left","left","left","left","left","right","right","right","right","right"],"free":"111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110011111111111101011111111111111100111111111111111111111111111111111111111111111111111111111111111","starts":[[13,0],[13,1],[13,2],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11],[13,12],[13,13],[13,14],[14,0],[14,1],[14,2],[14,3],[14,4],[14,5],[14,6],[14,8],[14,9],[14,10],[14,11],[14,12],[14,13],[14,14]],"llm":{"text":["Is it a cup?","Is it on the left side of the counter?","Is it blue?","Is it a bottle?","Is it green?","Is it red?","Is it the green cup on the far-left edge?","Is it toward the back of the counter?","Is it in the front row of objects?","Is it right next to the blue bottle on the left?","Is it a bowl?"],"rob":["1001100001","1111100000","0011010010","0010001110","1000101000","0100000101","1000000000","0101000001","0000001100","1010100000","0100010000"],"tru":["1001100001","1111100000","0011010010","0010001110","1000101000","0100000101","1000000000","0101000001","0000001100","1010100000","0100010000"]}},{"seed":5015,"obj":[[6,3],[4,2],[3,2],[6,1],[3,5],[3,9],[1,12],[6,11],[4,13],[2,13]],"type":["bowl","bottle","bottle","cup","cup","cup","bowl","bowl","bowl","bottle"],"color":["blue","blue","green","red","red","blue","blue","green","red","red"],"side":["left","left","left","left","left","right","right","right","right","right"],"free":"111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110111011111111111101111101111111111111111111111110011111111111111111111111111111111111111111111111111111111111111111111","starts":[[13,0],[13,1],[13,2],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11],[13,12],[13,13],[13,14],[14,0],[14,1],[14,2],[14,3],[14,4],[14,5],[14,6],[14,8],[14,9],[14,10],[14,11],[14,12],[14,13],[14,14]],"llm":{"text":["Is it a bowl?","Is it on the left side of the counter?","Is it red?","Is it blue?","Is it a cup?","Is it a bottle?","Is it the red cup at the front?","Is it toward the back of the counter?","Is it in the front row of objects?","Is it on the far-right edge?","Is it right next to the blue bottle?"],"rob":["1000001110","1111100000","0001100011","1100011000","0001110000","0110000001","0001000000","0000001001","1001000100","0000000011","0110000000"],"tru":["1000001110","1111100000","0001100011","1100011000","0001110000","0110000001","0001000000","0000001001","1001000100","0000000011","0110000000"]}},{"seed":5016,"obj":[[2,4],[4,1],[5,3],[3,5],[5,4],[2,10],[5,10],[4,12],[1,9],[2,11]],"type":["cup","bowl","bottle","bowl","cup","cup","bottle","bowl","bottle","bottle"],"color":["blue","blue","blue","green","blue","red","red","red","blue","green"],"side":["left","left","left","left","left","right","right","right","right","right"],"free":"111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110111111111110011111111111111101011111110111111111111111111111111111111111111111111111111111111111111111111111","starts":[[13,0],[13,1],[13,2],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11],[13,12],[13,13],[13,14],[14,0],[14,1],[14,2],[14,3],[14,4],[14,5],[14,6],[14,8],[14,9],[14,10],[14,11],[14,12],[14,13],[14,14]],"llm":{"text":["Is it blue?","Is it on the left side of the counter?","Is it a bottle?","Is it red?","Is it a cup?","Is it a bowl?","Is it the blue cup toward the back?","Is it toward the back of the counter?","Is it near the front?","Is it green?","Is it right next to the blue bottle on the left?"],"rob":["1110100010","1111100000","0010001011","0000011100","1000110000","0101000100","1000000000","1000010011","0010101000","0001000001","0010100000"],"tru":["1110100010","1111100000","0010001011","0000011100","1000110000","0101000100","1000000000","1000010011","0010101000","0001000001","0010100000"]}},{"seed":5017,"obj":[[2,2],[3,2],[3,5],[6,1],[1,3],[3,13],[1,11],[2,9],[3,12],[1,12]],"type":["bowl","cup","bottle","bottle","bottle","cup","cup","bottle","bowl","cup"],"color":["red","red","red","green","green","green","red","blue","blue","blue"],"side":["left","left","left","left","left","right","right","right","right","right"],"free":"111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110111110111111111111111110111111111111111111111111101111111111111111111111111111111111111111111111111111111111111111111","starts":[[13,0],[13,1],[13,2],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11],[13,12],[13,13],[13,14],[14,0],[14,1],[14,2],[14,3],[14,4],[14,5],[14,6],[14,8],[14,9],[14,10],[14,11],[14,12],[14,13],[14,14]],"llm":{"text":["Is it red?","Is it on the left side of the counter?","Is it a bottle?","Is it a cup?","Is it blue?","Is it green?","Is it the green bottle nearer the front?","Is it in the very back row?","Is it a bowl?","Is it right next to the red bowl?","Is it at the far right end?"],"rob":["1110001000","1111100000","0011100100","0100011001","0000000111","0001110000","0001000000","0000101001","1000000010","1100000000","0000010011"],"tru":["1110001000","1111100000","0011100100","0100011001","0000000111","0001110000","0001000000","0000101001","1000000010","1100000000","0000010011"]}},{"seed":5018,"obj":[[2,2],[2,4],[6,4],[1,2],[1,1],[1,13],[2,12],[3,12],[2,9],[5,10]],"type":["bottle","cup","cup","bottle","cup","bottle","cup","bowl","bottle","bowl"],"color":["green","blue","red","green","green","red","blue","green","blue","red"],"side":["left","left","left","left","left","right","right","right","right","right"],"free":"111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111101011111111111101011111111111111111110111111110111111111111111111111111111111111111111111111111111111111111111111111","starts":[[13,0],[13,1],[13,2],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11],[13,12],[13,13],[13,14],[14,0],[14,1],[14,2],[14,3],[14,4],[14,5],[14,6],[14,8],[14,9],[14,10],[14,11],[14,12],[14,13],[14,14]],"llm":{"text":["Is it green?","Is it on the left side of the counter?","Is it a cup?","Is it a bottle?","Is it blue?","Is it red?","Is it the green bottle in the very back row?","Is it in the very back row?","Is it toward the front of the counter?","Is it right next to the blue cup on the right?","Is it a bowl?"],"rob":["1001100100","1111100000","0110101000","1001010010","0100001010","0010010001","0001000000","0001110000","0010000101","0000001100","0000000101"],"tru":["1001100100","1111100000","0110101000","1001010010","0100001010","0010010001","0001000000","0001110000","0010000101","0000001100","0000000101"]}},{"seed":5019,"obj":[[1,3],[3,5],[3,2],[4,1],[6,2],[4,11],[3,13],[5,12],[2,10],[6,10]],"type":["bottle","bottle","bottle","bowl","cup","bottle","cup","cup","bottle","bowl"],"color":["blue","red","blue","blue","green","red","blue","red","green","green"],"side":["left","left","left","left","left","right","right","right","right","right"],"free":"111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111101111111111111111110110111111111111111111111001101111111111111111111111111111111111111111111111111111111111111111111","starts":[[13,0],[13,1],[13,2],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11],[13,12],[13,13],[13,14],[14,0],[14,1],[14,2],[14,3],[14,4],[14,5],[14,6],[14,8],[14,9],[14,10],[14,11],[14,12],[14,13],[14,14]],"llm":{"text":["Is it a bottle?","Is it on the left side of the counter?","Is it blue?","Is it red?","Is it green?","Is it a cup?","Is it the blue bottle at the back?","Is it toward the back of the counter?","Is it in the front row of objects?","Is it right next to the blue bowl?","Is it at the far right end?"],"rob":["1110010010","1111100000","1011001000","0100010100","0000100011","0000101100","1000000000","1000000010","0000100001","0011000000","0000001100"],"tru":["1110010010","1111100000","1011001000","0100010100","0000100011","0000101100","1000000000","1000000010","0000100001","0011000000","0000001100"]}}],"tables":{"0.5|0|0.25":"aaaaaawwawwwaaaaaaaaawwwxxxxxxxxxxxxaaaaaaaaaxxwaaxaaaaaawxwxwxwwxawxxxxxxxxxxxxxxxxxxxaxaaxaxxxxxxxxxxxxxxx","0.5|0|0.5":"aaaaaawwwwwwaaaaaaaaawwwxxxxxxxxxxxxaaaaaaaxaxxwaaxaaaaaawxwxwxwwxxwxxxxxxxxxxxxxxxxxxxxxaxxaxxxxxxxxxxxxxxx","0.5|0|1":"aaawaawwawwwaaaaawawawwwxxxxxxxxxxxxaaaaaawxaxxwaaxaaxaawxxwxwxwxxxxxxxxxxxxxxxxxxxxxxxxxaxxxxxxxxxxxxxxxxxx","0.5|0|2":"wwwwwwwwwwwwaawwawwwwwwwxxxxxxxxxxxxaaaxxwxxwxxwaxaaxxxxwwxwxwxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxaxxxxxxxxx","0.5|0|4":"wwwwwwwwwwwwwwwwwwwwwwwwxxxxxxxxxxxxwxwxxwxxxxxwaxwxxwxxwwxwwxxwwxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","0.5|0.1|0.25":"aaaaaawwwwwwaaaaaaaawwwwxxxxxxxxxxxxwaxaaaaaaxxwawxaaaaaxxxwxxxaxxwaawxxxxxxxxxxxxxxxxxxaxaaxxxxxxxxxxxxxxxx","0.5|0.1|0.5":"aaawaawwwwwwawaaaawawwwwxxxxxxxxxxxxwaxaaxaaxxxwawxaaaaaxxxwxxxaxxwxawxxxxxxxxxxxxxxxxxxaxxxxxxxxxxxxxxxxxxx","0.5|0.1|1":"wwawwwwwwwwwaawwwwwwwwwwxxxxxxxxxxxxwxwaaaxxxxxwaaaaaaxxwxxwxaawxxwwxwxxxxxxxxxxxxxxxxxxwaxxxxxxxxxxxxxxxxxx","0.5|0.1|2":"wwwwwwwwwwwwwwwwwwwwwwwwxxxxxxxxxxxxwxwxxxxxxxxwxawxxwxxwxxwaaaxxxxxxwxxxxxxxxxxxxxxxxxwwxxxxxxxxxxxxxxxxxxx","0.5|0.1|4":"wwwwwwwwwwwwwwwwwwwwwwwwxxxxxxxxxxxxwxwxxxxxxxxwxxwxxwxxwxxwxxwwxwxxxwxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","0.5|0.2|0.25":"aaaaawaawwwwaaxaaaaawwwwxxxxxxxxxxxxwxwawxaxxwxwaaxxwxaxwxxwaxxaxxaxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxwxxxxxxx","0.5|0.2|0.5":"aawwwwwwwwwwaaxaaawwwwwwxxxxxxxxxxxxaxwwxxxxwwxwxxxxxwxxxxxwxaxaxaaxxxxxxxxxxxxxxxxxxxxxaxxxxxxxxxxxxxxxxxxx","0.5|0.2|1":"wwwwwwwwwwwwwawwwwwwwwwwxxxxxxxxxxxxxwawxxwxxwxwxaaxxaxxxxxwxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxwxxxxxxxxxxxxxwxxx","0.5|0.2|2":"wwwwwwwwwwwwwwwwwwwwwwwwxxxxxxxxxxxxxxwwxxwxwxxwxaaxxwxxwxxwawwxxwxxxxxxxxxxxxxxxxxxxxwwxxxxxxxxxxxxwxxxxxxx","0.5|0.2|4":"wwwwwwwwwwwwwwwwwwwwwwwwxxxxxxxxxxxxxxwwxxwxwwxwxxwxxwxxwxxwxaaxxwxxxxxxxxxxxxxxxxxxxxwwxxxxxxxxxxxxwxxxxxxx","2|0|0.25":"aaaaaawwawwwaaaaaaaaawwwxxxxxxxxxxxxaaaaaaaxaxxxaaaaaaaaawwwwaawawxxxwxxxxxxxxxxxxxxaxaaaxwwxxxxxxxxxxxxxxxx","2|0|0.5":"aaaawawwawwwaaaaaaaaawwwxxxxxxxxxxxxaaaawwwxaxxxaaaaaawwxwwwwaawwwxxxwxxxxxxxxxxxxxxaxawxxwwxxxxxxxxxxxxxxxx","2|0|1":"awwwwwwwwwwwaaaaaaawawwwxxxxxxxxxxxxaaawwaxwxxxxawawwawwwwwwwwxwwwxaxwxxxxxxxxxxxxxxwxawxxwwxxxxxxxxxxxxxxxx","2|0|2":"wwwwwwwwwwwwaaawawwwwwwwxxxxxxxxxxxxwaawwwwxxxxxaaawwwwwwwwwwwawwxxxxwxxxxxxxxxxxxxxwxawxxwwxxxxxxxxxxxxxxxx","2|0|4":"wwwwwwwwwwwwwaawwwwwwwwwxxxxxxxxxxxxwwxwwwwxxxwxwwxwwxwwwwwwwwxwwwxxxwxxxxxxxxxxxxxxwxwxxxwwxxxxxxxxxxxxxxxx","2|0.1|0.25":"aaawwawwwwwwaaaaaawwawwwxxxxxxxxxxxxwaaaaaaaaxwxawwaaaaaawwxaaaaawwxwwwwxxxxxxxxxxxxxxaxxxxxxxxxaxxxxxxxxxxx","2|0.1|0.5":"waawwwwwwwwwaaaaaawwwwwwxxxxxxxxxxxxaaaaaaaaxxwxwaaaaxxwxwwxaaxwxwwxxwwxxxxxxxxxxxxxxxwxxxxxxxxxxxxxxxxxxxxx","2|0.1|1":"wwwwwwwwwwwwaaawaawwwwwwxxxxxxxxxxxxaawwwxwwxxwxwwwwwwwxxxwxawxwwwwwxwwwxxxxxxxxxxxxxxaxxxxxxxxxxxxxxxxxxxxx","2|0.1|2":"wwwwwwwwwwwwwaawwwwwwwwwxxxxxxxxxxxxwwwwwxwxxxwxwwwwwxwxxxwxwwxwwxwwxwwxxxxxxxxxxxxxwxaxxxxxxxxxxxxxxxxxxxxx","2|0.1|4":"wwwwwwwwwwwwwwwwwwwwwwwwxxxxxxxxxxxxwwxwwwwwxxwxwwxwwwwwxxwxwwxxxwwxwwwxxxxxxxxxxxxxxxwxxxxxxxxxxxxxxxxxxxxx","2|0.2|0.25":"aawwaawwwwwwaaaaaawwawwwxxxxxxxxxxxxwwwaaawwawwwwawaaawaxwwxaaaawxaxwxxxxxxxxxxxxxxxaxxwxxxxxxxxxxxxxxxxxxxx","2|0.2|0.5":"wwwwwwwwwwwwaaaaaawwwwwwxxxxxxxxxxxxawwwaawwwwwwwwwaaxwwxwwxawwwwwxxxxxxxxxxxxxxxxxxxwwxxxxxxxxxxxxxxxxxxxxx","2|0.2|1":"wwwwwwwwwwwwwwawwwwwwwwwxxxxxxxxxxxxwwawwwwwwwwwwwwwxxwwxwwxawxwwxwwwxxxxxxxxxxxxxxxwxxxxxxxxxxxxxxxxxxxxxxx","2|0.2|2":"wwwwwwwwwwwwwwwwwwwwwwwwxxxxxxxxxxxxwwxwwwwwwwwwwwxwxxwwxwxxwwxwwwwxxxxxxxxxxxxxxxxxaxwwxxxxxxxxxxxxxxxxxxxx","2|0.2|4":"wwwwwwwwwwwwwwwwwwwwwwwwxxxxxxxxxxxxwwxwwwwwwwwwwwxwxxwwxwxxwwxwwwwxxxxxxxxxxxxxxxxxwxwwxxxxxxxxxxxxxxxxxxxx","10|0|0.25":"aaaaaawwwwwwaaaaaaaaawwwxxxxxxxxxxxxwaawaawxwxxxaaaaaaaawwwwaaawwwxxxxxxxxxxxxxxxxxxxaxaaxawxxxxxxxxxxxxxxxx","10|0|0.5":"aaawwawwwwwwaaaaaaaaawwwxxxxxxxxxxxxwaawwawxwxxwaaaaaawwwwwwaaawwwxxxxxxxxxxxxxxxxxxxaxwxxwwxxxxxxxxxxxxxxxx","10|0|1":"waawwwwwwwwwaaaaaaawwwwwxxxxxxxxxxxxwaawwawxxxxxaaaaawwwwwwwaawwwwxwwxxxxxxxxxxxxxxxxwxwwxxxxxxxxxxxxxxxxxxx","10|0|2":"wwwwwwwwwwwwaaawwwwwwwwwxxxxxxxxxxxxwwwwwxwwxxxxawxwwwwwwwwwawwwwwxxxxxxxxxxxxxxxxxxxxxwwxwxxxxxxxxxxxxxxxxx","10|0|4":"wwwwwwwwwwwwwawwwwwwwwwwxxxxxxxxxxxxwwwwwwxwxxxxwwwwwwwwwwwwwwwwwwxxxxxxxxxxxxxxxxxxxwxxwxwxxxxxxxxxxxxxxxxx","10|0.1|0.25":"aaawwwwwawwwaaaaaaaaawwwxxxxxxxxxxxxaawawaaaaxwxaaaaaaaaawwxwaxxwxwwxwwwxxxxxxxxxxxxaaaxxxxxxxxxxxxxxxxxxxxx","10|0.1|0.5":"waawwwwwwwwwaaaaaawwwwwwxxxxxxxxxxxxaaaaaaawaxwxaaaaaawwxxwxwaawwxwwwwwwxxxxxxxxxxxxaaxxxxxxxxxxxxxxxxxxxxxx","10|0.1|1":"wwwwwwwwwwwwaaawwawwwwwwxxxxxxxxxxxxwaawwawwwxwxawwwwxwxxwwxwwaxwxwwwwwxxxxxxxxxxxxxwxxxxxxxxxxxxxxxxxxxxxxx","10|0.1|2":"wwwwwwwwwwwwwaawwwwwwwwwxxxxxxxxxxxxawxwwxwwwxwxwaxwwxwwxwwxwwwwwwwwxwwxxxxxxxxxxxxxwwxxxxxxxxxxxxxxxxxxxxxx","10|0.1|4":"wwwwwwwwwwwwwwwwwwwwwwwwxxxxxxxxxxxxwwwwwwwwxxwxwwxwwxwwxwwxwwxwwwwwxwwxxxxxxxxxxxxxwxxxxxxxxxxxxxxxxxxxxxxx","10|0.2|0.25":"wwawwwwwwwwwaaaaaawaawwwxxxxxxxxxxxxwawwaawwwwwwaawaaawaxwwxawawwwxwaxwxxxxxxxxxxxxxxaawxxxxxxxxxxxxxxxxxxxx","10|0.2|0.5":"wwawwwwwwwwwwaawaawwwwwwxxxxxxxxxxxxwaawwwwwwwwwwwwaaxwwxwwxwaawwwxwwxxxxxxxxxxxxxxxxxxwwxxxxxxxxxxxxxxxxxxx","10|0.2|1":"wwwwwwwwwwwwwaawwawwwwwwxxxxxxxxxxxxawwwwwwwwwwwwwwxxxwwxwwxwwxwwxxwxxxxxxxxxxxxxxxxxxxwxxxxxxxxxxxxxxxxxxxx","10|0.2|2":"wwwwwwwwwwwwwwawwwwwwwwwxxxxxxxxxxxxwwwwwwwwwwwwwwxwwxwwxwwxwwwwwxxwwxwxxxxxxxxxxxxxwwxwxxxxxxxxxxxxxxxxxxxx","10|0.2|4":"wwwwwwwwwwwwwwwwwwwwwwwwxxxxxxxxxxxxwwwwwwwwwwwwwwxwwxwwxwwxwwxwwxxxwxwxxxxxxxxxxxxxxxxwxxxxxxxxxxxxxxxxxxxx"},"taus":{"0.5|0|0.25":0.7,"0.5|0|0.5":0.7,"0.5|0|1":0.7,"0.5|0|2":0.7,"0.5|0|4":0.7,"0.5|0.1|0.25":0.6,"0.5|0.1|0.5":0.6,"0.5|0.1|1":0.6,"0.5|0.1|2":0.6,"0.5|0.1|4":0.6,"0.5|0.2|0.25":0.5,"0.5|0.2|0.5":0.5,"0.5|0.2|1":0.5,"0.5|0.2|2":0.5,"0.5|0.2|4":0.5,"2|0|0.25":0.8,"2|0|0.5":0.8,"2|0|1":0.8,"2|0|2":0.8,"2|0|4":0.5,"2|0.1|0.25":0.7,"2|0.1|0.5":0.7,"2|0.1|1":0.7,"2|0.1|2":0.6,"2|0.1|4":0.5,"2|0.2|0.25":0.7,"2|0.2|0.5":0.7,"2|0.2|1":0.6,"2|0.2|2":0.6,"2|0.2|4":0.5,"10|0|0.25":0.9,"10|0|0.5":0.9,"10|0|1":0.9,"10|0|2":0.9,"10|0|4":0.6,"10|0.1|0.25":0.8,"10|0.1|0.5":0.7,"10|0.1|1":0.7,"10|0.1|2":0.6,"10|0.1|4":0.5,"10|0.2|0.25":0.7,"10|0.2|0.5":0.7,"10|0.2|1":0.7,"10|0.2|2":0.7,"10|0.2|4":0.7},"paper":{"0.5|0|0.25|Ask-which":[6.1,1.0,0.0,0.0,1.0],"0.5|0|0.25|Motion-only":[-11.82,0.126,0.064,0.81,0.0],"0.5|0|0.25|Myopic VOI":[1.18,0.81,0.19,0.0,2.94],"0.5|0|0.25|Oracle":[7.05,1.0,0.0,0.0,0.0],"0.5|0|0.25|Ours, random question":[-4.73,0.622,0.188,0.19,2.94],"0.5|0|0.25|Random question":[-5.41,0.576,0.076,0.348,2.86],"0.5|0|0.25|Threshold + IG":[0.11,0.826,0.102,0.072,2.98],"0.5|0|0.25|Watch/Ask/Act (ours)":[-0.46,0.798,0.132,0.07,3.0],"0.5|0|0.5|Ask-which":[5.35,1.0,0.0,0.0,1.0],"0.5|0|0.5|Motion-only":[-11.82,0.126,0.064,0.81,0.0],"0.5|0|0.5|Myopic VOI":[-0.27,0.81,0.19,0.0,2.94],"0.5|0|0.5|Oracle":[7.05,1.0,0.0,0.0,0.0],"0.5|0|0.5|Ours, random question":[-6.17,0.614,0.196,0.19,2.85],"0.5|0|0.5|Random question":[-6.81,0.576,0.076,0.348,2.86],"0.5|0|0.5|Threshold + IG":[-1.37,0.826,0.102,0.072,2.98],"0.5|0|0.5|Watch/Ask/Act (ours)":[-1.96,0.798,0.132,0.07,3.0],"0.5|0|1|Ask-which":[3.85,1.0,0.0,0.0,1.0],"0.5|0|1|Motion-only":[-11.82,0.126,0.064,0.81,0.0],"0.5|0|1|Myopic VOI":[-3.2,0.808,0.192,0.0,2.93],"0.5|0|1|Oracle":[7.05,1.0,0.0,0.0,0.0],"0.5|0|1|Ours, random question":[-9.53,0.584,0.23,0.186,2.79],"0.5|0|1|Random question":[-9.62,0.576,0.076,0.348,2.86],"0.5|0|1|Threshold + IG":[-4.34,0.826,0.102,0.072,2.98],"0.5|0|1|Watch/Ask/Act (ours)":[-6.2,0.8,0.122,0.078,2.87],"0.5|0|2|Ask-which":[0.85,1.0,0.0,0.0,1.0],"0.5|0|2|Motion-only":[-11.82,0.126,0.064,0.81,0.0],"0.5|0|2|Myopic VOI":[-7.77,0.514,0.486,0.0,1.35],"0.5|0|2|Oracle":[7.05,1.0,0.0,0.0,0.0],"0.5|0|2|Ours, random question":[-10.55,0.42,0.246,0.334,1.04],"0.5|0|2|Random question":[-15.23,0.576,0.076,0.348,2.86],"0.5|0|2|Threshold + IG":[-10.28,0.826,0.102,0.072,2.98],"0.5|0|2|Watch/Ask/Act (ours)":[-8.04,0.526,0.18,0.294,0.93],"0.5|0|4|Ask-which":[-5.15,1.0,0.0,0.0,1.0],"0.5|0|4|Motion-only":[-11.82,0.126,0.064,0.81,0.0],"0.5|0|4|Myopic VOI":[-10.15,0.174,0.826,0.0,0.03],"0.5|0|4|Oracle":[7.05,1.0,0.0,0.0,0.0],"0.5|0|4|Ours, random question":[-11.07,0.214,0.196,0.59,0.05],"0.5|0|4|Random question":[-26.45,0.576,0.076,0.348,2.86],"0.5|0|4|Threshold + IG":[-22.16,0.826,0.102,0.072,2.98],"0.5|0|4|Watch/Ask/Act (ours)":[-11.04,0.216,0.192,0.592,0.05],"0.5|0.1|0.25|Ask-which":[6.1,1.0,0.0,0.0,1.0],"0.5|0.1|0.25|Motion-only":[-11.82,0.126,0.064,0.81,0.0],"0.5|0.1|0.25|Myopic VOI":[-3.06,0.598,0.402,0.0,2.94],"0.5|0.1|0.25|Oracle":[7.05,1.0,0.0,0.0,0.0],"0.5|0.1|0.25|Ours, random question":[-7.25,0.48,0.294,0.226,2.93],"0.5|0.1|0.25|Random question":[-8.79,0.426,0.09,0.484,2.96],"0.5|0.1|0.25|Threshold + IG":[-4.0,0.614,0.318,0.068,2.98],"0.5|0.1|0.25|Watch/Ask/Act (ours)":[-4.21,0.59,0.328,0.082,3.0],"0.5|0.1|0.5|Ask-which":[5.35,1.0,0.0,0.0,1.0],"0.5|0.1|0.5|Motion-only":[-11.82,0.126,0.064,0.81,0.0],"0.5|0.1|0.5|Myopic VOI":[-4.49,0.598,0.402,0.0,2.92],"0.5|0.1|0.5|Oracle":[7.05,1.0,0.0,0.0,0.0],"0.5|0.1|0.5|Ours, random question":[-9.04,0.49,0.3,0.21,2.84],"0.5|0.1|0.5|Random question":[-10.26,0.426,0.09,0.484,2.96],"0.5|0.1|0.5|Threshold + IG":[-5.49,0.614,0.318,0.068,2.98],"0.5|0.1|0.5|Watch/Ask/Act (ours)":[-6.78,0.628,0.264,0.108,2.88],"0.5|0.1|1|Ask-which":[3.85,1.0,0.0,0.0,1.0],"0.5|0.1|1|Motion-only":[-11.82,0.126,0.064,0.81,0.0],"0.5|0.1|1|Myopic VOI":[-6.64,0.596,0.404,0.0,2.63],"0.5|0.1|1|Oracle":[7.05,1.0,0.0,0.0,0.0],"0.5|0.1|1|Ours, random question":[-10.83,0.382,0.242,0.376,1.52],"0.5|0.1|1|Random question":[-13.19,0.426,0.09,0.484,2.96],"0.5|0.1|1|Threshold + IG":[-8.46,0.614,0.318,0.068,2.98],"0.5|0.1|1|Watch/Ask/Act (ours)":[-8.35,0.544,0.206,0.25,1.59],"0.5|0.1|2|Ask-which":[0.85,1.0,0.0,0.0,1.0],"0.5|0.1|2|Motion-only":[-11.82,0.126,0.064,0.81,0.0],"0.5|0.1|2|Myopic VOI":[-9.1,0.338,0.662,0.0,0.79],"0.5|0.1|2|Oracle":[7.05,1.0,0.0,0.0,0.0],"0.5|0.1|2|Ours, random question":[-11.13,0.214,0.192,0.594,0.11],"0.5|0.1|2|Random question":[-19.07,0.426,0.09,0.484,2.96],"0.5|0.1|2|Threshold + IG":[-14.4,0.614,0.318,0.068,2.98],"0.5|0.1|2|Watch/Ask/Act (ours)":[-10.87,0.226,0.178,0.596,0.11],"0.5|0.1|4|Ask-which":[-5.15,1.0,0.0,0.0,1.0],"0.5|0.1|4|Motion-only":[-11.82,0.126,0.064,0.81,0.0],"0.5|0.1|4|Myopic VOI":[-10.2,0.168,0.832,0.0,0.01],"0.5|0.1|4|Oracle":[7.05,1.0,0.0,0.0,0.0],"0.5|0.1|4|Ours, random question":[-11.03,0.204,0.204,0.592,0.0],"0.5|0.1|4|Random question":[-30.82,0.426,0.09,0.484,2.96],"0.5|0.1|4|Threshold + IG":[-26.28,0.614,0.318,0.068,2.98],"0.5|0.1|4|Watch/Ask/Act (ours)":[-11.03,0.204,0.204,0.592,0.0],"0.5|0.2|0.25|Ask-which":[6.1,1.0,0.0,0.0,1.0],"0.5|0.2|0.25|Motion-only":[-11.82,0.126,0.064,0.81,0.0],"0.5|0.2|0.25|Myopic VOI":[-6.06,0.444,0.556,0.0,2.83],"0.5|0.2|0.25|Oracle":[7.05,1.0,0.0,0.0,0.0],"0.5|0.2|0.25|Ours, random question":[-9.25,0.384,0.306,0.31,3.0],"0.5|0.2|0.25|Random question":[-11.4,0.258,0.066,0.676,2.99],"0.5|0.2|0.25|Threshold + IG":[-7.57,0.474,0.448,0.078,2.99],"0.5|0.2|0.25|Watch/Ask/Act (ours)":[-7.95,0.448,0.35,0.202,3.0],"0.5|0.2|0.5|Ask-which":[5.35,1.0,0.0,0.0,1.0],"0.5|0.2|0.5|Motion-only":[-11.82,0.126,0.064,0.81,0.0],"0.5|0.2|0.5|Myopic VOI":[-7.29,0.44,0.56,0.0,2.62],"0.5|0.2|0.5|Oracle":[7.05,1.0,0.0,0.0,0.0],"0.5|0.2|0.5|Ours, random question":[-9.78,0.4,0.384,0.216,1.35],"0.5|0.2|0.5|Random question":[-12.9,0.258,0.066,0.676,2.99],"0.5|0.2|0.5|Threshold + IG":[-9.07,0.474,0.448,0.078,2.99],"0.5|0.2|0.5|Watch/Ask/Act (ours)":[-9.56,0.41,0.392,0.198,1.38],"0.5|0.2|1|Ask-which":[3.85,1.0,0.0,0.0,1.0],"0.5|0.2|1|Motion-only":[-11.82,0.126,0.064,0.81,0.0],"0.5|0.2|1|Myopic VOI":[-8.97,0.328,0.672,0.0,1.22],"0.5|0.2|1|Oracle":[7.05,1.0,0.0,0.0,0.0],"0.5|0.2|1|Ours, random question":[-10.91,0.336,0.308,0.356,0.9],"0.5|0.2|1|Random question":[-15.89,0.258,0.066,0.676,2.99],"0.5|0.2|1|Threshold + IG":[-12.06,0.474,0.448,0.078,2.99],"0.5|0.2|1|Watch/Ask/Act (ours)":[-9.61,0.388,0.266,0.346,0.85],"0.5|0.2|2|Ask-which":[0.85,1.0,0.0,0.0,1.0],"0.5|0.2|2|Motion-only":[-11.82,0.126,0.064,0.81,0.0],"0.5|0.2|2|Myopic VOI":[-10.22,0.174,0.826,0.0,0.08],"0.5|0.2|2|Oracle":[7.05,1.0,0.0,0.0,0.0],"0.5|0.2|2|Ours, random question":[-11.48,0.234,0.232,0.534,0.36],"0.5|0.2|2|Random question":[-21.87,0.258,0.066,0.676,2.99],"0.5|0.2|2|Threshold + IG":[-18.04,0.474,0.448,0.078,2.99],"0.5|0.2|2|Watch/Ask/Act (ours)":[-10.76,0.282,0.212,0.506,0.36],"0.5|0.2|4|Ask-which":[-5.15,1.0,0.0,0.0,1.0],"0.5|0.2|4|Motion-only":[-11.82,0.126,0.064,0.81,0.0],"0.5|0.2|4|Myopic VOI":[-10.19,0.166,0.834,0.0,0.0],"0.5|0.2|4|Oracle":[7.05,1.0,0.0,0.0,0.0],"0.5|0.2|4|Ours, random question":[-10.97,0.204,0.204,0.592,0.01],"0.5|0.2|4|Random question":[-33.83,0.258,0.066,0.676,2.99],"0.5|0.2|4|Threshold + IG":[-30.01,0.474,0.448,0.078,2.99],"0.5|0.2|4|Watch/Ask/Act (ours)":[-10.94,0.206,0.204,0.59,0.01],"2|0|0.25|Ask-which":[6.1,1.0,0.0,0.0,1.0],"2|0|0.25|Motion-only":[-3.71,0.352,0.066,0.582,0.0],"2|0|0.25|Myopic VOI":[2.19,0.852,0.148,0.0,2.63],"2|0|0.25|Oracle":[7.05,1.0,0.0,0.0,0.0],"2|0|0.25|Ours, random question":[-0.28,0.712,0.102,0.186,2.77],"2|0|0.25|Random question":[-0.07,0.714,0.076,0.21,2.74],"2|0|0.25|Threshold + IG":[2.63,0.876,0.03,0.094,2.92],"2|0|0.25|Watch/Ask/Act (ours)":[2.67,0.878,0.026,0.096,2.92],"2|0|0.5|Ask-which":[5.35,1.0,0.0,0.0,1.0],"2|0|0.5|Motion-only":[-3.71,0.352,0.066,0.582,0.0],"2|0|0.5|Myopic VOI":[0.99,0.852,0.148,0.0,2.59],"2|0|0.5|Oracle":[7.05,1.0,0.0,0.0,0.0],"2|0|0.5|Ours, random question":[-1.5,0.71,0.102,0.188,2.64],"2|0|0.5|Random question":[-1.39,0.714,0.076,0.21,2.74],"2|0|0.5|Threshold + IG":[1.19,0.876,0.03,0.094,2.92],"2|0|0.5|Watch/Ask/Act (ours)":[1.22,0.874,0.034,0.092,2.82],"2|0|1|Ask-which":[3.85,1.0,0.0,0.0,1.0],"2|0|1|Motion-only":[-3.71,0.352,0.066,0.582,0.0],"2|0|1|Myopic VOI":[0.01,0.888,0.112,0.0,2.29],"2|0|1|Oracle":[7.05,1.0,0.0,0.0,0.0],"2|0|1|Ours, random question":[-3.29,0.682,0.076,0.242,2.23],"2|0|1|Random question":[-4.02,0.714,0.076,0.21,2.74],"2|0|1|Threshold + IG":[-1.69,0.876,0.03,0.094,2.92],"2|0|1|Watch/Ask/Act (ours)":[-1.78,0.758,0.05,0.192,2.02],"2|0|2|Ask-which":[0.85,1.0,0.0,0.0,1.0],"2|0|2|Motion-only":[-3.71,0.352,0.066,0.582,0.0],"2|0|2|Myopic VOI":[-3.52,0.754,0.242,0.004,1.54],"2|0|2|Oracle":[7.05,1.0,0.0,0.0,0.0],"2|0|2|Ours, random question":[-4.34,0.538,0.072,0.39,1.17],"2|0|2|Random question":[-9.27,0.714,0.076,0.21,2.74],"2|0|2|Threshold + IG":[-7.45,0.876,0.03,0.094,2.92],"2|0|2|Watch/Ask/Act (ours)":[-2.08,0.688,0.066,0.246,1.09],"2|0|4|Ask-which":[-5.15,1.0,0.0,0.0,1.0],"2|0|4|Motion-only":[-3.71,0.352,0.066,0.582,0.0],"2|0|4|Myopic VOI":[-7.76,0.406,0.588,0.006,0.45],"2|0|4|Oracle":[7.05,1.0,0.0,0.0,0.0],"2|0|4|Ours, random question":[-4.88,0.514,0.196,0.29,0.55],"2|0|4|Random question":[-19.79,0.714,0.076,0.21,2.74],"2|0|4|Threshold + IG":[-18.9,0.83,0.118,0.052,2.82],"2|0|4|Watch/Ask/Act (ours)":[-3.86,0.6,0.202,0.198,0.55],"2|0.1|0.25|Ask-which":[6.1,1.0,0.0,0.0,1.0],"2|0.1|0.25|Motion-only":[-3.71,0.352,0.066,0.582,0.0],"2|0.1|0.25|Myopic VOI":[-1.26,0.678,0.322,0.0,2.52],"2|0.1|0.25|Oracle":[7.05,1.0,0.0,0.0,0.0],"2|0.1|0.25|Ours, random question":[-1.8,0.662,0.152,0.186,2.82],"2|0.1|0.25|Random question":[-2.02,0.614,0.102,0.284,2.84],"2|0.1|0.25|Threshold + IG":[-0.77,0.712,0.192,0.096,2.89],"2|0.1|0.25|Watch/Ask/Act (ours)":[-0.87,0.714,0.13,0.156,2.66],"2|0.1|0.5|Ask-which":[5.35,1.0,0.0,0.0,1.0],"2|0.1|0.5|Motion-only":[-3.71,0.352,0.066,0.582,0.0],"2|0.1|0.5|Myopic VOI":[-2.27,0.684,0.314,0.002,2.49],"2|0.1|0.5|Oracle":[7.05,1.0,0.0,0.0,0.0],"2|0.1|0.5|Ours, random question":[-3.08,0.594,0.188,0.218,1.98],"2|0.1|0.5|Random question":[-3.4,0.614,0.102,0.284,2.84],"2|0.1|0.5|Threshold + IG":[-2.19,0.712,0.192,0.096,2.89],"2|0.1|0.5|Watch/Ask/Act (ours)":[-1.46,0.708,0.176,0.116,1.92],"2|0.1|1|Ask-which":[3.85,1.0,0.0,0.0,1.0],"2|0.1|1|Motion-only":[-3.71,0.352,0.066,0.582,0.0],"2|0.1|1|Myopic VOI":[-2.66,0.722,0.272,0.006,1.98],"2|0.1|1|Oracle":[7.05,1.0,0.0,0.0,0.0],"2|0.1|1|Ours, random question":[-4.1,0.488,0.136,0.376,1.17],"2|0.1|1|Random question":[-6.17,0.614,0.102,0.284,2.84],"2|0.1|1|Threshold + IG":[-5.03,0.712,0.192,0.096,2.89],"2|0.1|1|Watch/Ask/Act (ours)":[-2.74,0.578,0.138,0.284,1.06],"2|0.1|2|Ask-which":[0.85,1.0,0.0,0.0,1.0],"2|0.1|2|Motion-only":[-3.71,0.352,0.066,0.582,0.0],"2|0.1|2|Myopic VOI":[-5.88,0.598,0.396,0.006,1.37],"2|0.1|2|Oracle":[7.05,1.0,0.0,0.0,0.0],"2|0.1|2|Ours, random question":[-4.21,0.466,0.136,0.398,0.65],"2|0.1|2|Random question":[-11.7,0.614,0.102,0.284,2.84],"2|0.1|2|Threshold + IG":[-10.53,0.704,0.24,0.056,2.83],"2|0.1|2|Watch/Ask/Act (ours)":[-3.37,0.548,0.158,0.294,0.65],"2|0.1|4|Ask-which":[-5.15,1.0,0.0,0.0,1.0],"2|0.1|4|Motion-only":[-3.71,0.352,0.066,0.582,0.0],"2|0.1|4|Myopic VOI":[-8.66,0.29,0.704,0.006,0.22],"2|0.1|4|Oracle":[7.05,1.0,0.0,0.0,0.0],"2|0.1|4|Ours, random question":[-3.77,0.43,0.2,0.37,0.0],"2|0.1|4|Random question":[-22.78,0.614,0.102,0.284,2.84],"2|0.1|4|Threshold + IG":[-21.56,0.672,0.276,0.052,2.78],"2|0.1|4|Watch/Ask/Act (ours)":[-3.77,0.43,0.2,0.37,0.0],"2|0.2|0.25|Ask-which":[6.1,1.0,0.0,0.0,1.0],"2|0.2|0.25|Motion-only":[-3.71,0.352,0.066,0.582,0.0],"2|0.2|0.25|Myopic VOI":[-3.47,0.564,0.43,0.006,2.17],"2|0.2|0.25|Oracle":[7.05,1.0,0.0,0.0,0.0],"2|0.2|0.25|Ours, random question":[-3.17,0.582,0.196,0.222,2.64],"2|0.2|0.25|Random question":[-3.81,0.464,0.074,0.462,2.92],"2|0.2|0.25|Threshold + IG":[-2.72,0.616,0.21,0.174,2.96],"2|0.2|0.25|Watch/Ask/Act (ours)":[-2.21,0.644,0.176,0.18,2.62],"2|0.2|0.5|Ask-which":[5.35,1.0,0.0,0.0,1.0],"2|0.2|0.5|Motion-only":[-3.71,0.352,0.066,0.582,0.0],"2|0.2|0.5|Myopic VOI":[-3.91,0.574,0.414,0.012,1.9],"2|0.2|0.5|Oracle":[7.05,1.0,0.0,0.0,0.0],"2|0.2|0.5|Ours, random question":[-3.98,0.462,0.152,0.386,1.23],"2|0.2|0.5|Random question":[-5.25,0.464,0.074,0.462,2.92],"2|0.2|0.5|Threshold + IG":[-4.19,0.616,0.21,0.174,2.96],"2|0.2|0.5|Watch/Ask/Act (ours)":[-2.66,0.558,0.14,0.302,1.18],"2|0.2|1|Ask-which":[3.85,1.0,0.0,0.0,1.0],"2|0.2|1|Motion-only":[-3.71,0.352,0.066,0.582,0.0],"2|0.2|1|Myopic VOI":[-5.82,0.508,0.48,0.012,1.46],"2|0.2|1|Oracle":[7.05,1.0,0.0,0.0,0.0],"2|0.2|1|Ours, random question":[-3.31,0.482,0.13,0.388,0.58],"2|0.2|1|Random question":[-8.14,0.464,0.074,0.462,2.92],"2|0.2|1|Threshold + IG":[-7.52,0.604,0.294,0.102,2.93],"2|0.2|1|Watch/Ask/Act (ours)":[-2.63,0.548,0.14,0.312,0.58],"2|0.2|2|Ask-which":[0.85,1.0,0.0,0.0,1.0],"2|0.2|2|Motion-only":[-3.71,0.352,0.066,0.582,0.0],"2|0.2|2|Myopic VOI":[-7.78,0.4,0.59,0.01,0.84],"2|0.2|2|Oracle":[7.05,1.0,0.0,0.0,0.0],"2|0.2|2|Ours, random question":[-3.79,0.43,0.2,0.37,0.01],"2|0.2|2|Random question":[-13.9,0.464,0.074,0.462,2.92],"2|0.2|2|Threshold + IG":[-13.31,0.604,0.294,0.102,2.93],"2|0.2|2|Watch/Ask/Act (ours)":[-3.79,0.43,0.2,0.37,0.01],"2|0.2|4|Ask-which":[-5.15,1.0,0.0,0.0,1.0],"2|0.2|4|Motion-only":[-3.71,0.352,0.066,0.582,0.0],"2|0.2|4|Myopic VOI":[-8.62,0.27,0.724,0.006,0.11],"2|0.2|4|Oracle":[7.05,1.0,0.0,0.0,0.0],"2|0.2|4|Ours, random question":[-3.78,0.43,0.2,0.37,0.0],"2|0.2|4|Random question":[-25.44,0.464,0.074,0.462,2.92],"2|0.2|4|Threshold + IG":[-24.62,0.572,0.366,0.062,2.85],"2|0.2|4|Watch/Ask/Act (ours)":[-3.78,0.43,0.2,0.37,0.0],"10|0|0.25|Ask-which":[6.1,1.0,0.0,0.0,1.0],"10|0|0.25|Motion-only":[-3.16,0.356,0.03,0.614,0.0],"10|0|0.25|Myopic VOI":[2.43,0.864,0.136,0.0,2.61],"10|0|0.25|Oracle":[7.05,1.0,0.0,0.0,0.0],"10|0|0.25|Ours, random question":[0.29,0.72,0.062,0.218,2.68],"10|0|0.25|Random question":[0.67,0.74,0.036,0.224,2.73],"10|0|0.25|Threshold + IG":[2.83,0.874,0.004,0.122,2.92],"10|0|0.25|Watch/Ask/Act (ours)":[2.9,0.886,0.016,0.098,2.92],"10|0|0.5|Ask-which":[5.35,1.0,0.0,0.0,1.0],"10|0|0.5|Motion-only":[-3.16,0.356,0.03,0.614,0.0],"10|0|0.5|Myopic VOI":[1.31,0.868,0.132,0.0,2.57],"10|0|0.5|Oracle":[7.05,1.0,0.0,0.0,0.0],"10|0|0.5|Ours, random question":[-0.56,0.726,0.036,0.238,2.37],"10|0|0.5|Random question":[-0.64,0.74,0.036,0.224,2.73],"10|0|0.5|Threshold + IG":[1.38,0.874,0.004,0.122,2.92],"10|0|0.5|Watch/Ask/Act (ours)":[0.94,0.836,0.022,0.142,2.21],"10|0|1|Ask-which":[3.85,1.0,0.0,0.0,1.0],"10|0|1|Motion-only":[-3.16,0.356,0.03,0.614,0.0],"10|0|1|Myopic VOI":[0.6,0.91,0.088,0.002,2.21],"10|0|1|Oracle":[7.05,1.0,0.0,0.0,0.0],"10|0|1|Ours, random question":[-2.29,0.65,0.036,0.314,1.83],"10|0|1|Random question":[-3.25,0.74,0.036,0.224,2.73],"10|0|1|Threshold + IG":[-1.5,0.874,0.004,0.122,2.92],"10|0|1|Watch/Ask/Act (ours)":[0.54,0.844,0.024,0.132,1.74],"10|0|2|Ask-which":[0.85,1.0,0.0,0.0,1.0],"10|0|2|Motion-only":[-3.16,0.356,0.03,0.614,0.0],"10|0|2|Myopic VOI":[-3.01,0.778,0.214,0.008,1.54],"10|0|2|Oracle":[7.05,1.0,0.0,0.0,0.0],"10|0|2|Ours, random question":[-3.23,0.474,0.06,0.466,0.65],"10|0|2|Random question":[-8.49,0.74,0.036,0.224,2.73],"10|0|2|Threshold + IG":[-7.27,0.874,0.004,0.122,2.92],"10|0|2|Watch/Ask/Act (ours)":[-1.51,0.618,0.064,0.318,0.65],"10|0|4|Ask-which":[-5.15,1.0,0.0,0.0,1.0],"10|0|4|Motion-only":[-3.16,0.356,0.03,0.614,0.0],"10|0|4|Myopic VOI":[-7.44,0.424,0.572,0.004,0.46],"10|0|4|Oracle":[7.05,1.0,0.0,0.0,0.0],"10|0|4|Ours, random question":[-3.91,0.452,0.034,0.514,0.47],"10|0|4|Random question":[-18.95,0.74,0.036,0.224,2.73],"10|0|4|Threshold + IG":[-18.58,0.85,0.088,0.062,2.83],"10|0|4|Watch/Ask/Act (ours)":[-2.27,0.59,0.034,0.376,0.47],"10|0.1|0.25|Ask-which":[6.1,1.0,0.0,0.0,1.0],"10|0.1|0.25|Motion-only":[-3.16,0.356,0.03,0.614,0.0],"10|0.1|0.25|Myopic VOI":[-0.89,0.696,0.3,0.004,2.5],"10|0.1|0.25|Oracle":[7.05,1.0,0.0,0.0,0.0],"10|0.1|0.25|Ours, random question":[-1.41,0.658,0.134,0.208,2.67],"10|0.1|0.25|Random question":[-1.44,0.63,0.076,0.294,2.81],"10|0.1|0.25|Threshold + IG":[-0.29,0.726,0.118,0.156,2.92],"10|0.1|0.25|Watch/Ask/Act (ours)":[-0.37,0.702,0.096,0.202,2.42],"10|0.1|0.5|Ask-which":[5.35,1.0,0.0,0.0,1.0],"10|0.1|0.5|Motion-only":[-3.16,0.356,0.03,0.614,0.0],"10|0.1|0.5|Myopic VOI":[-1.82,0.704,0.29,0.006,2.45],"10|0.1|0.5|Oracle":[7.05,1.0,0.0,0.0,0.0],"10|0.1|0.5|Ours, random question":[-2.46,0.606,0.146,0.248,1.92],"10|0.1|0.5|Random question":[-2.8,0.63,0.076,0.294,2.81],"10|0.1|0.5|Threshold + IG":[-1.77,0.724,0.174,0.102,2.86],"10|0.1|0.5|Watch/Ask/Act (ours)":[-0.49,0.746,0.126,0.128,1.89],"10|0.1|1|Ask-which":[3.85,1.0,0.0,0.0,1.0],"10|0.1|1|Motion-only":[-3.16,0.356,0.03,0.614,0.0],"10|0.1|1|Myopic VOI":[-2.29,0.736,0.25,0.014,1.96],"10|0.1|1|Oracle":[7.05,1.0,0.0,0.0,0.0],"10|0.1|1|Ours, random question":[-3.14,0.542,0.122,0.336,1.15],"10|0.1|1|Random question":[-5.53,0.63,0.076,0.294,2.81],"10|0.1|1|Threshold + IG":[-4.57,0.724,0.174,0.102,2.86],"10|0.1|1|Watch/Ask/Act (ours)":[-1.83,0.638,0.13,0.232,1.05],"10|0.1|2|Ask-which":[0.85,1.0,0.0,0.0,1.0],"10|0.1|2|Motion-only":[-3.16,0.356,0.03,0.614,0.0],"10|0.1|2|Myopic VOI":[-5.48,0.614,0.366,0.02,1.37],"10|0.1|2|Oracle":[7.05,1.0,0.0,0.0,0.0],"10|0.1|2|Ours, random question":[-3.41,0.532,0.176,0.292,0.61],"10|0.1|2|Random question":[-10.99,0.63,0.076,0.294,2.81],"10|0.1|2|Threshold + IG":[-10.34,0.698,0.236,0.066,2.8],"10|0.1|2|Watch/Ask/Act (ours)":[-2.42,0.616,0.18,0.204,0.61],"10|0.1|4|Ask-which":[-5.15,1.0,0.0,0.0,1.0],"10|0.1|4|Motion-only":[-3.16,0.356,0.03,0.614,0.0],"10|0.1|4|Myopic VOI":[-8.34,0.306,0.686,0.008,0.23],"10|0.1|4|Oracle":[7.05,1.0,0.0,0.0,0.0],"10|0.1|4|Ours, random question":[-3.07,0.428,0.124,0.448,0.0],"10|0.1|4|Random question":[-21.9,0.63,0.076,0.294,2.81],"10|0.1|4|Threshold + IG":[-21.07,0.684,0.258,0.058,2.77],"10|0.1|4|Watch/Ask/Act (ours)":[-3.07,0.428,0.124,0.448,0.0],"10|0.2|0.25|Ask-which":[6.1,1.0,0.0,0.0,1.0],"10|0.2|0.25|Motion-only":[-3.16,0.356,0.03,0.614,0.0],"10|0.2|0.25|Myopic VOI":[-2.82,0.592,0.392,0.016,2.06],"10|0.2|0.25|Oracle":[7.05,1.0,0.0,0.0,0.0],"10|0.2|0.25|Ours, random question":[-2.46,0.572,0.132,0.296,2.22],"10|0.2|0.25|Random question":[-3.04,0.494,0.048,0.458,2.91],"10|0.2|0.25|Threshold + IG":[-2.04,0.64,0.178,0.182,2.94],"10|0.2|0.25|Watch/Ask/Act (ours)":[-1.47,0.638,0.136,0.226,2.04],"10|0.2|0.5|Ask-which":[5.35,1.0,0.0,0.0,1.0],"10|0.2|0.5|Motion-only":[-3.16,0.356,0.03,0.614,0.0],"10|0.2|0.5|Myopic VOI":[-3.45,0.594,0.388,0.018,1.88],"10|0.2|0.5|Oracle":[7.05,1.0,0.0,0.0,0.0],"10|0.2|0.5|Ours, random question":[-2.85,0.546,0.144,0.31,1.45],"10|0.2|0.5|Random question":[-4.47,0.494,0.048,0.458,2.91],"10|0.2|0.5|Threshold + IG":[-3.5,0.64,0.178,0.182,2.94],"10|0.2|0.5|Watch/Ask/Act (ours)":[-1.88,0.64,0.174,0.186,1.39],"10|0.2|1|Ask-which":[3.85,1.0,0.0,0.0,1.0],"10|0.2|1|Motion-only":[-3.16,0.356,0.03,0.614,0.0],"10|0.2|1|Myopic VOI":[-5.31,0.53,0.45,0.02,1.46],"10|0.2|1|Oracle":[7.05,1.0,0.0,0.0,0.0],"10|0.2|1|Ours, random question":[-3.45,0.498,0.14,0.362,0.86],"10|0.2|1|Random question":[-7.34,0.494,0.048,0.458,2.91],"10|0.2|1|Threshold + IG":[-6.41,0.64,0.178,0.182,2.94],"10|0.2|1|Watch/Ask/Act (ours)":[-2.6,0.572,0.174,0.254,0.76],"10|0.2|2|Ask-which":[0.85,1.0,0.0,0.0,1.0],"10|0.2|2|Motion-only":[-3.16,0.356,0.03,0.614,0.0],"10|0.2|2|Myopic VOI":[-7.53,0.42,0.568,0.012,0.89],"10|0.2|2|Oracle":[7.05,1.0,0.0,0.0,0.0],"10|0.2|2|Ours, random question":[-3.44,0.474,0.126,0.4,0.42],"10|0.2|2|Random question":[-13.08,0.494,0.048,0.458,2.91],"10|0.2|2|Threshold + IG":[-12.23,0.64,0.178,0.182,2.94],"10|0.2|2|Watch/Ask/Act (ours)":[-2.78,0.54,0.138,0.322,0.42],"10|0.2|4|Ask-which":[-5.15,1.0,0.0,0.0,1.0],"10|0.2|4|Motion-only":[-3.16,0.356,0.03,0.614,0.0],"10|0.2|4|Myopic VOI":[-8.48,0.27,0.714,0.016,0.1],"10|0.2|4|Oracle":[7.05,1.0,0.0,0.0,0.0],"10|0.2|4|Ours, random question":[-3.07,0.428,0.124,0.448,0.0],"10|0.2|4|Random question":[-24.56,0.494,0.048,0.458,2.91],"10|0.2|4|Threshold + IG":[-23.88,0.64,0.178,0.182,2.94],"10|0.2|4|Watch/Ask/Act (ours)":[-3.07,0.428,0.124,0.448,0.0]}}</script>
+<script>// Watch, Ask, or Act? simulator core: a line-by-line port of the Python package (waa/).
+const WAA = (() => {
+  const G = 15, N = 10, HOME = [14, 7], MOVES = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  const R_CORRECT = 10, P_WRONG = 10, W_STEP = 0.2, L_LATE = -4, MAXQ = 3, T_MAX = 80;
+  const CONF_LOW = 0.5, CONF_HIGH = 0.85, PLAUS = 0.05, EPS_FLOOR = 0.01;
+  const TYPES = ["cup", "bowl", "bottle"], COLORS = ["red", "blue", "green"], SIDES = ["left", "right"];
+  const QUESTIONS = [...TYPES.map(v => ["type", v]), ...COLORS.map(v => ["color", v]), ...SIDES.map(v => ["side", v])];
+  const qText = ([k, v]) => k === "type" ? `Is it a ${v}?` : k === "color" ? `Is it ${v}?` : `Is it on the ${v}?`;
+
+  function mulberry(seed) {
+    let a = seed >>> 0;
+    return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+
+  function prepLayout(d) {
+    const free = [...d.free].map(ch => ch === "1");
+    const ok = (r, c) => r >= 0 && r < G && c >= 0 && c < G && free[r * G + c];
+    const dist = d.obj.map(([sr, sc]) => {
+      const D = new Float64Array(G * G).fill(Infinity); D[sr * G + sc] = 0; const q = [[sr, sc]];
+      for (let h = 0; h < q.length; h++) { const [r, c] = q[h];
+        for (const [dr, dc] of MOVES) { const nr = r + dr, nc = c + dc;
+          if (ok(nr, nc) && D[nr * G + nc] === Infinity) { D[nr * G + nc] = D[r * G + c] + 1; q.push([nr, nc]); } } }
+      return D; });
+    const attr = { type: d.type, color: d.color, side: d.side };
+    const tmpl = QUESTIONS.map(([k, v]) => d.obj.map((_, g) => attr[k][g] === v));
+    return { ...d, freeArr: free, ok, dist, travel: dist.map(D => D[HOME[0] * G + HOME[1]]), lik: {},
+      qsets: { template: { text: QUESTIONS.map(qText), rob: tmpl, tru: tmpl },
+               llm: { text: d.llm.text, rob: d.llm.rob.map(s => [...s].map(x => x === "1")),
+                      tru: d.llm.tru.map(s => [...s].map(x => x === "1")) } } };
+  }
+
+  function validMoves(lay, [r, c]) {
+    const out = [];
+    MOVES.forEach(([dr, dc], i) => { if (lay.ok(r + dr, c + dc)) out.push([i, [r + dr, c + dc]]); });
+    return out;
+  }
+
+  // P[g][a] = P(move a | cell, goal g) for a Boltzmann-rational person
+  function lik(lay, beta, cell) {
+    const key = beta + ":" + cell[0] * G + cell[1];
+    if (lay.lik[key]) return lay.lik[key];
+    const vm = validMoves(lay, cell);
+    const P = lay.dist.map(D => {
+      const q = vm.map(([, [nr, nc]]) => -beta * (1 + D[nr * G + nc]));
+      const m = Math.max(...q), e = q.map(x => Math.exp(x - m)), s = e.reduce((a, b) => a + b, 0);
+      const row = [0, 0, 0, 0]; vm.forEach(([i], k) => row[i] = e[k] / s); return row; });
+    return (lay.lik[key] = P);
+  }
+
+  const entropy = b => -b.reduce((s, p) => s + (p > 0 ? p * Math.log2(p) : 0), 0);
+  const norm = b => { const s = b.reduce((a, x) => a + x, 0); return s > 0 ? b.map(x => x / s) : b.map(() => 1 / N); };
+  const argmax = b => b.reduce((bi, x, i) => x > b[bi] ? i : bi, 0);
+
+  class Belief {
+    constructor(lay, beta, eps) { this.lay = lay; this.beta = beta; this.e = Math.max(eps, EPS_FLOOR); this.b = Array(N).fill(1 / N); }
+    ansLik(row, yes) { return row.map(t => t === yes ? 1 - this.e : this.e); }
+    updateMotion(cell, a) { const P = lik(this.lay, this.beta, cell); this.b = norm(this.b.map((x, g) => x * P[g][a])); }
+    updateAnswer(row, yes) { const l = this.ansLik(row, yes); this.b = norm(this.b.map((x, g) => x * l[g])); }
+    infoGain(row) {
+      let eh = 0;
+      for (const yes of [true, false]) { const l = this.ansLik(row, yes), j = this.b.map((x, g) => x * l[g]);
+        const py = j.reduce((a, x) => a + x, 0); if (py > 0) eh += py * entropy(j.map(x => x / py)); }
+      return entropy(this.b) - eh;
+    }
+    best(T) { let bq = 0, bg = -Infinity; T.forEach((row, q) => { const g = this.infoGain(row); if (g > bg) { bg = g; bq = q; } }); return [bq, bg]; }
+  }
+
+  function state(lay, b, nq, cell) {
+    const top = Math.max(...b), conf = top < CONF_LOW ? 0 : top <= CONF_HIGH ? 1 : 2;
+    const npl = b.filter(x => x >= PLAUS).length, pl = npl >= 4 ? 0 : npl >= 2 ? 1 : 2;
+    const d = lay.dist[argmax(b)][cell[0] * G + cell[1]], prox = d >= 8 ? 0 : d >= 4 ? 1 : 2;
+    return { s: ((conf * 3 + pl) * 4 + Math.min(nq, MAXQ)) * 3 + prox, conf, pl, nq: Math.min(nq, MAXQ), prox };
+  }
+
+  const actValue = b => { const p = Math.max(...b); return R_CORRECT * p - P_WRONG * (1 - p); };
+  const POLICIES = {
+    ours: { name: "Watch/Ask/Act (learned)", decide: x => ({ w: "watch", a: "ask", x: "act" })[x.table[x.st.s]] },
+    myopic: { name: "Myopic VOI", decide: x => {
+      const { bel } = x, b = bel.b, P = lik(x.lay, bel.beta, x.cell);
+      let best = "act", bv = actValue(b), vw = -W_STEP;
+      for (let a = 0; a < 4; a++) { const pa = b.reduce((s, v, g) => s + v * P[g][a], 0);
+        if (pa > 1e-12) vw += pa * actValue(b.map((v, g) => v * P[g][a] / pa)); }
+      if (vw > bv) { best = "watch"; bv = vw; }
+      if (x.nq < MAXQ) { const [q] = bel.best(x.T); let va = -W_STEP - (x.nq + 1) * x.c;
+        for (const yes of [true, false]) { const l = bel.ansLik(x.T[q], yes), j = b.map((v, g) => v * l[g]);
+          const py = j.reduce((s, v) => s + v, 0); if (py > 0) va += py * actValue(j.map(v => v / py)); }
+        if (va > bv) best = "ask"; }
+      return best; } },
+    threshold: { name: "Threshold + IG", decide: x => Math.max(...x.bel.b) >= x.tau ? "act" : x.nq < MAXQ ? "ask" : "watch" },
+    motion: { name: "Motion-only", decide: x => Math.max(...x.bel.b) > CONF_HIGH ? "act" : "watch" },
+    random: { name: "Random question", randomQ: true, decide: x => { const t = Math.max(...x.bel.b);
+      return t > CONF_HIGH ? "act" : t < CONF_LOW && x.nq < MAXQ ? "ask" : "watch"; } },
+    manual: { name: "You decide", decide: () => null },
+  };
+
+  // One episode, advanced a step at a time. Movement and answers use separate random streams,
+  // so every policy faces the same person on the same seed (paired comparison).
+  class Episode {
+    constructor({ lay, goal, start, beta, eps, c, qsrc, policy, table, tau, seed }) {
+      Object.assign(this, { lay, goal, pos: start, beta, eps, c, policy, table, tau });
+      const qs = lay.qsets[qsrc]; this.T = qs.rob; this.Tt = qs.tru; this.texts = qs.text;
+      this.bel = new Belief(lay, beta, eps);
+      this.mv = mulberry(seed * 7 + 1); this.an = mulberry(seed * 13 + 5); this.rq = mulberry(seed * 17 + 9);
+      this.nq = 0; this.t = 0; this.reward = 0; this.done = false; this.outcome = null; this.steps = 0;
+      this.path = [start]; this.log = []; this.igs = []; this.fetched = null; this.pending = null; this.humanAnswers = false;
+    }
+    ctx() { return { lay: this.lay, bel: this.bel, T: this.T, c: this.c, nq: this.nq, cell: this.pos,
+      table: this.table, tau: this.tau, st: state(this.lay, this.bel.b, this.nq, this.pos) }; }
+    suggest(pol) { return POLICIES[pol || this.policy].decide(this.ctx()); }
+    humanStep() {
+      const P = lik(this.lay, this.beta, this.pos)[this.goal]; let u = this.mv(), a = 0;
+      for (; a < 3; a++) { u -= P[a]; if (u < 0) break; }
+      while (P[a] === 0) a = (a + 3) % 4;
+      const [dr, dc] = MOVES[a]; this.pos = [this.pos[0] + dr, this.pos[1] + dc]; this.path.push(this.pos); return a;
+    }
+    // move: optional move index chosen by a real user (otherwise the simulated person moves)
+    step(action, move) {
+      if (this.done || this.pending) return;
+      action = action || this.suggest();
+      if (action === "ask" && this.nq >= MAXQ) action = "watch";
+      const entry = { t: this.t, action, b: this.bel.b.slice() };
+      if (action === "act") {
+        const top = argmax(this.bel.b), tr = this.lay.travel[top], ok = top === this.goal;
+        this.reward += (ok ? R_CORRECT : -P_WRONG) - W_STEP * tr;
+        Object.assign(this, { done: true, outcome: ok ? "correct" : "wrong", steps: this.t + tr, fetched: top });
+        entry.fetch = top; this.log.push(entry); return entry;
+      }
+      const cell = this.pos;
+      let a;
+      if (move === undefined || move === null) a = this.humanStep();
+      else { const [dr, dc] = MOVES[move]; a = move; this.pos = [cell[0] + dr, cell[1] + dc]; this.path.push(this.pos); }
+      let q = null;
+      if (action === "ask") {
+        q = POLICIES[this.policy].randomQ ? Math.floor(this.rq() * this.T.length) : this.bel.best(this.T)[0];
+        entry.ig = this.bel.infoGain(this.T[q]); this.igs.push(entry.ig);
+        this.nq += 1; this.reward -= this.nq * this.c;
+      }
+      this.reward -= W_STEP;
+      this.bel.updateMotion(cell, a);
+      this.log.push(entry);
+      if (q !== null) {
+        Object.assign(entry, { q, text: this.texts[q] });
+        if (this.humanAnswers) { this.pending = entry; return entry; }   // wait for answer(yes)
+        let yes = this.Tt[q][this.goal]; if (this.an() < this.eps) yes = !yes;
+        this.bel.updateAnswer(this.T[q], yes); entry.yes = yes;
+      }
+      this.finish();
+      return entry;
+    }
+    // "You are the person" mode: the answer comes from the user, after their move
+    answer(yes) {
+      const e = this.pending; if (!e) return;
+      this.pending = null; e.yes = yes; e.truthful = yes === this.Tt[e.q][this.goal];
+      this.bel.updateAnswer(this.T[e.q], yes); this.finish();
+    }
+    finish() {
+      this.t += 1;
+      const [gr, gc] = this.lay.obj[this.goal];
+      if ((this.pos[0] === gr && this.pos[1] === gc) || this.t >= T_MAX) {
+        this.reward += L_LATE; Object.assign(this, { done: true, outcome: "late", steps: this.t });
+      }
+    }
+  }
+
+  function episodeSpec(i, lays) {
+    const r = mulberry(1000003 * (i + 1)), lay = lays[i % lays.length];
+    return { lay, goal: Math.floor(r() * N), start: lay.starts[Math.floor(r() * lay.starts.length)], seed: 9000 + i };
+  }
+
+  return { G, N, HOME, MOVES, MAXQ, validMoves, prepLayout, lik, Belief, state, POLICIES, Episode, episodeSpec, argmax, entropy };
+})();
+
+</script>
+<script>
+{
+const D = JSON.parse(document.getElementById("data").textContent);
+const LAYS = D.layouts.map(WAA.prepLayout);
+const PY = { ours: "Watch/Ask/Act (ours)", myopic: "Myopic VOI", threshold: "Threshold + IG", motion: "Motion-only", random: "Random question" };
+const FILL = { red: "var(--red)", blue: "var(--blue)", green: "var(--green)" };
+const S = { who: "sim", pol: "ours", qs: "llm", beta: 2, eps: 0.1, cost: 1, lay: 0, show: true, goal: null, start: null, seed: 1 };
+let ep = null, timer = null;
+const $ = id => document.getElementById(id);
+const key = () => `${S.beta}|${S.eps}|${S.cost}`;
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+const desc = (lay, g) => `${lay.color[g]} ${lay.type[g]} (${lay.side[g][0].toUpperCase()})`;
+
+function seg(id, opts, prop, label = v => v) {
+  const el = $(id);
+  el.innerHTML = opts.map(v => `<button type="button" data-v="${esc(v)}">${esc(label(v))}</button>`).join("");
+  const sync = () => el.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === String(S[prop]))));
+  el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+    const v = b.dataset.v; S[prop] = typeof S[prop] === "number" ? Number(v) : v === "true" ? true : v === "false" ? false : v;
+    if (prop === "who" && S.who === "you" && S.pol === "manual") { S.pol = "ours"; document.querySelectorAll("#pol button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === "ours"))); }
+    if (prop === "pol" && S.pol === "manual" && S.who === "you") { S.who = "sim"; document.querySelectorAll("#who button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === "sim"))); }
+    sync(); if (prop === "show") draw(); else newEpisode(false); });
+  sync();
+}
+seg("who", ["sim", "you"], "who", v => v === "sim" ? "Simulated person" : "You are the person");
+seg("pol", ["ours", "myopic", "threshold", "motion", "random", "manual"], "pol", v => WAA.POLICIES[v].name.replace(" (learned)", ""));
+seg("qs", ["template", "llm"], "qs", v => v === "llm" ? "LLM questions" : "Templates (8)");
+seg("beta", [0.5, 2, 10], "beta"); seg("eps", [0, 0.1, 0.2], "eps"); seg("cost", [0.25, 0.5, 1, 2, 4], "cost");
+seg("show", ["true", "false"], "show", v => v === "true" ? "Show" : "Hide");
+$("lay").innerHTML = LAYS.map((l, i) => `<option value="${i}">Layout ${i + 1}</option>`).join("");
+$("lay").addEventListener("change", e => { S.lay = +e.target.value; S.goal = null; S.start = null; newEpisode(true); });
+
+function newEpisode(newPerson) {
+  stop();
+  const lay = LAYS[S.lay];
+  if (newPerson || S.goal === null) {
+    S.seed = Math.floor(Math.random() * 1e9);
+    if (S.goal === null || newPerson) S.goal = Math.floor(Math.random() * 10);
+    S.start = lay.starts[Math.floor(Math.random() * lay.starts.length)];
+  }
+  if (!S.start || !lay.freeArr[S.start[0] * WAA.G + S.start[1]]) S.start = lay.starts[0];
+  ep = new WAA.Episode({ lay, goal: S.goal, start: S.start, beta: S.beta, eps: S.eps, c: S.cost, qsrc: S.qs,
+    policy: S.pol, table: D.tables[key()], tau: D.taus[key()], seed: S.seed });
+  ep.humanAnswers = S.who === "you";
+  $("man").classList.toggle("on", S.pol === "manual");
+  $("pad").classList.toggle("on", S.who === "you"); $("youhint").style.display = S.who === "you" ? "block" : "none";
+  ["play", "step"].forEach(id => { $(id).disabled = S.pol === "manual" || S.who === "you"; $(id).style.display = S.who === "you" ? "none" : ""; });
+  draw();
+}
+
+function shape(type, x, y, r, fill, extra) {
+  if (type === "cup") return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${extra}/>`;
+  if (type === "bowl") return `<rect x="${x - r}" y="${y - r * 0.85}" width="${2 * r}" height="${1.7 * r}" rx="${r * 0.25}" fill="${fill}" ${extra}/>`;
+  return `<path d="M${x} ${y - r * 1.05}L${x + r * 0.95} ${y + r * 0.8}H${x - r * 0.95}Z" fill="${fill}" ${extra}/>`;
+}
+
+function draw() {
+  const lay = ep.lay, b = ep.bel.b, top = WAA.argmax(b), G = WAA.G;
+  let s = `<rect x="-.5" y="-.5" width="15" height="15" fill="var(--cell)"/>`;
+  for (let r = 0; r < G; r++) for (let c = 0; c < G; c++)
+    if (!lay.freeArr[r * G + c]) s += `<rect x="${c - .5}" y="${r - .5}" width="1" height="1" fill="var(--block)"/>`;
+  for (let i = 0; i <= G; i++) s += `<path d="M${i - .5} -.5V14.5M-.5 ${i - .5}H14.5" stroke="var(--line)" stroke-width=".02"/>`;
+  s += `<path d="M7 -.5V14.5" stroke="var(--mute)" stroke-width=".04" stroke-dasharray=".15 .2"/>`;
+  if (ep.fetched !== null) { const [fr, fc] = lay.obj[ep.fetched];
+    s += `<path d="M${WAA.HOME[1]} ${WAA.HOME[0]}L${fc} ${fr}" stroke="var(--act)" stroke-width=".1" stroke-dasharray=".3 .2" fill="none"/>`; }
+  lay.obj.forEach(([r, c], g) => {
+    const isGoal = (S.show || S.who === "you") && g === ep.goal;
+    s += `<g class="obj" data-g="${g}"><rect x="${c - .5}" y="${r - .5}" width="1" height="1" fill="transparent"/>`;
+    if (isGoal) s += `<circle cx="${c}" cy="${r}" r=".52" fill="none" stroke="var(--ink)" stroke-width=".08"/>`;
+    s += shape(lay.type[g], c, r, .32, FILL[lay.color[g]], `stroke="var(--face)" stroke-width=".05"`);
+    s += `<text x="${c + .5}" y="${r - .5}" font-size=".36" fill="var(--mute)">${g}</text></g>`;
+  });
+  s += `<polyline points="${ep.path.map(([r, c]) => `${c},${r}`).join(" ")}" fill="none" stroke="var(--ink)" stroke-opacity=".45" stroke-width=".09" stroke-linejoin="round"/>`;
+  s += `<circle cx="${ep.pos[1]}" cy="${ep.pos[0]}" r=".34" fill="var(--ink)"/>`;
+  s += `<path d="M${WAA.HOME[1] - .38} ${WAA.HOME[0]}H${WAA.HOME[1] + .38}M${WAA.HOME[1]} ${WAA.HOME[0] - .38}V${WAA.HOME[0] + .38}" stroke="var(--blue)" stroke-width=".22"/>`;
+  s += `<text x="0" y="14.25" font-size=".42" fill="var(--mute)">left</text><text x="14" y="14.25" font-size=".42" fill="var(--mute)" text-anchor="end">right</text>`;
+  $("board").innerHTML = s;
+
+  const last = ep.log[ep.log.length - 1];
+  const word = ep.done ? ({ correct: "Correct", wrong: "Wrong fetch", late: "Too late" })[ep.outcome] : last ? last.action[0].toUpperCase() + last.action.slice(1) : "Ready";
+  const pend = ep.pending;
+  $("askbox").classList.toggle("on", !!pend); if (pend) $("askq").textContent = `Robot asks: “${pend.text}”`;
+  document.querySelectorAll("#pad button").forEach(b => b.disabled = ep.done || !!pend);
+  $("act").textContent = pend ? "Ask" : word;
+  $("act").style.color = ep.done ? (ep.outcome === "correct" ? "var(--green)" : "var(--act)") : last ? `var(--${last.action})` : "var(--ink)";
+  let det = "The robot starts with equal belief in all 10 objects.";
+  if (last) det = last.action === "ask" ? (pend ? `Expected information gain ${last.ig.toFixed(2)} bits. Waiting for your answer.` : `“${last.text}” → ${last.yes ? "yes" : "no"} (${last.ig.toFixed(2)} bits expected)`)
+    : last.action === "act" ? `Fetched the ${desc(lay, last.fetch)}; the person wanted the ${desc(lay, ep.goal)}.`
+    : "Observed one more step of the person's walk.";
+  if (ep.done && ep.outcome === "late") det = `The person reached the ${desc(lay, ep.goal)} before the robot helped.`;
+  $("detail").textContent = det;
+  $("when").textContent = ep.done ? `Episode over after ${ep.steps} steps (including the robot's travel)` : `Step ${ep.t}`;
+  $("rew").textContent = ep.reward.toFixed(1); $("nq").textContent = `${ep.nq} / 3`; $("st").textContent = ep.done ? ep.steps : ep.t;
+
+  const st = WAA.state(lay, b, ep.nq, ep.pos);
+  const sug = ep.done ? null : ep.suggest("ours");
+  $("chips").innerHTML = [["Confidence", ["low", "medium", "high"][st.conf]], ["Plausible objects", ["4 or more", "2–3", "1"][st.pl]],
+    ["Person to top object", ["far", "mid", "near"][st.prox]], ["Learned policy says", sug ? sug : "—"]]
+    .map(([k, v]) => `<span class="chip">${k}: <b>${v}</b></span>`).join("");
+  $("hint").textContent = sug ? `Learned policy would ${sug}.` : "";
+  document.querySelectorAll("#man button").forEach(btn => btn.disabled = ep.done || (btn.dataset.a === "ask" && ep.nq >= 3));
+
+  $("bel").innerHTML = b.map((v, g) => `<div class="row${g === top ? " top" : ""}${(S.show || S.who === "you") && g === ep.goal ? " goal" : ""}">
+    <span class="lbl">${g} · ${esc(desc(lay, g))}</span><span class="trk"><span class="bar" style="display:block;width:${(v * 100).toFixed(1)}%;background:${FILL[lay.color[g]]}"></span></span>
+    <span class="v">${v.toFixed(2)}</span></div>`).join("");
+
+  $("log").innerHTML = ep.log.map(e => `<li><span class="t">t=${e.t}</span><b style="color:var(--${e.action})">${e.action}</b><span>${
+    e.action === "ask" ? `“${esc(e.text)}” → ${e.yes === undefined ? "…" : e.yes ? "yes" : "no"}${e.truthful === false ? " (not true for the goal)" : ""}` : e.action === "act" ? `fetch ${esc(desc(lay, e.fetch))}` : "person moved"}</span></li>`).join("")
+    + (ep.done ? `<li><span class="t"></span><b>${ep.outcome}</b><span>reward ${ep.reward.toFixed(1)}</span></li>` : "");
+  $("log").scrollTop = 1e6;
+  $("play").textContent = timer ? "Pause" : "Play";
+  $("step").disabled = ep.done || S.pol === "manual" || S.who === "you"; $("play").disabled = $("step").disabled;
+}
+
+function stop() { if (timer) clearInterval(timer); timer = null; }
+$("play").addEventListener("click", () => {
+  if (timer) { stop(); draw(); return; }
+  timer = setInterval(() => { ep.step(); if (ep.done) stop(); draw(); }, 650); draw();
+});
+$("step").addEventListener("click", () => { ep.step(); draw(); });
+$("reset").addEventListener("click", () => newEpisode(false));
+$("new").addEventListener("click", () => newEpisode(true));
+$("man").addEventListener("click", e => { const b = e.target.closest("button[data-a]"); if (b && !ep.done) { ep.step(b.dataset.a); draw(); } });
+$("board").addEventListener("click", e => {
+  const lay = LAYS[S.lay], o = e.target.closest(".obj");
+  if (o) { S.goal = +o.dataset.g; S.seed = Math.floor(Math.random() * 1e9); return newEpisode(false); }
+  const svg = $("board"), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse()), r = Math.round(p.y), c = Math.round(p.x);
+  if (r < 0 || r > 14 || c < 0 || c > 14 || !lay.freeArr[r * WAA.G + c]) return;
+  if (lay.obj.some(([orr, oc]) => orr === r && oc === c)) return;
+  S.start = [r, c]; S.seed = Math.floor(Math.random() * 1e9); newEpisode(false);
+});
+function walk(m) {
+  if (S.who !== "you" || ep.done || ep.pending) return;
+  const [dr, dc] = WAA.MOVES[m];
+  if (!ep.lay.ok(ep.pos[0] + dr, ep.pos[1] + dc)) { $("detail").textContent = "That cell is blocked."; return; }
+  ep.step(ep.suggest(), m); draw();
+}
+$("pad").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (b) walk(+b.dataset.m); });
+document.addEventListener("keydown", e => {
+  if (S.who !== "you" || e.target.closest("select")) return;
+  const m = { ArrowUp: 0, ArrowDown: 1, ArrowLeft: 2, ArrowRight: 3, w: 0, s: 1, a: 2, d: 3 }[e.key];
+  if (ep.pending && (e.key === "y" || e.key === "n")) { ep.answer(e.key === "y"); draw(); e.preventDefault(); return; }
+  if (m !== undefined) { walk(m); e.preventDefault(); }
+});
+$("askbox").addEventListener("click", e => { const b = e.target.closest("button[data-y]"); if (b && ep.pending) { ep.answer(b.dataset.y === "1"); draw(); } });
+function logJSON() {
+  const lay = ep.lay;
+  return JSON.stringify({ layout: S.lay + 1, layout_seed: lay.seed, person: S.who === "you" ? "human" : "simulated",
+    policy: WAA.POLICIES[S.pol].name, questions: S.qs, beta: S.beta, eps: S.eps, c: S.cost,
+    goal: { id: ep.goal, object: desc(lay, ep.goal) }, start: ep.path[0], path: ep.path, outcome: ep.outcome,
+    reward: +ep.reward.toFixed(3), steps: ep.done ? ep.steps : ep.t,
+    log: ep.log.map(x => ({ t: x.t, action: x.action, question: x.text, answer: x.yes, truthful: x.truthful,
+      fetched: x.fetch === undefined ? undefined : desc(lay, x.fetch), belief: x.b.map(v => +v.toFixed(4)) })) }, null, 1);
+}
+$("dl").addEventListener("click", () => {
+  try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([logJSON()], { type: "application/json" }));
+    a.download = `waa_episode_${Date.now()}.json`; document.body.appendChild(a); a.click(); a.remove();
+    $("cpmsg").textContent = "If nothing downloaded, use Copy log."; } catch (err) { $("cpmsg").textContent = "Download blocked here: use Copy log."; }
+});
+$("cp").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(logJSON()); $("cpmsg").textContent = "Copied."; }
+  catch (err) { $("cpmsg").textContent = "Copy was blocked by the browser."; }
+});
+
+$("n").addEventListener("change", e => $("nEp").textContent = e.target.value);
+$("run").addEventListener("click", () => {
+  const n = +$("n").value, pols = ["ours", "myopic", "threshold", "motion", "random"], res = [];
+  $("run").disabled = true; $("cmp").innerHTML = "";
+  const runOne = k => {
+    if (k === pols.length) { $("run").disabled = false; $("prog").textContent = `${n} people × ${pols.length} policies`; return render(res); }
+    $("prog").textContent = `Running ${WAA.POLICIES[pols[k]].name}…`;
+    setTimeout(() => {
+      const R = [], out = { correct: 0, wrong: 0, late: 0 }; let q = 0;
+      for (let i = 0; i < n; i++) {
+        const sp = WAA.episodeSpec(i, LAYS);
+        const e = new WAA.Episode({ ...sp, beta: S.beta, eps: S.eps, c: S.cost, qsrc: S.qs, policy: pols[k],
+          table: D.tables[key()], tau: D.taus[key()] });
+        while (!e.done) e.step();
+        R.push(e.reward); out[e.outcome]++; q += e.nq;
+      }
+      const m = R.reduce((a, x) => a + x, 0) / n, sd = Math.sqrt(R.reduce((a, x) => a + (x - m) ** 2, 0) / (n - 1));
+      res.push({ pol: pols[k], m, ci: 1.96 * sd / Math.sqrt(n), out, n, q: q / n });
+      runOne(k + 1);
+    }, 20);
+  };
+  runOne(0);
+});
+
+function render(res) {
+  const lo = Math.min(-12, ...res.map(r => r.m - r.ci)), hi = Math.max(8, ...res.map(r => r.m + r.ci));
+  const X = v => ((v - lo) / (hi - lo) * 100).toFixed(2);
+  const best = Math.max(...res.map(r => r.m));
+  $("cmp").innerHTML = `<div class="crow h"><span>Policy</span><span>Mean reward ± 95% CI</span><span>Outcomes</span><span>Questions</span></div>` +
+    res.sort((a, b) => b.m - a.m).map(r => {
+      const p = D.paper[`${key()}|${PY[r.pol]}`];
+      return `<div class="crow"><span>${r.m === best ? "<b>" : ""}${esc(WAA.POLICIES[r.pol].name)}${r.m === best ? "</b>" : ""}${S.qs === "template" && p ? `<br><span class="note">report: ${p[0].toFixed(2)}</span>` : ""}</span>
+      <span class="rw"><b>${r.m.toFixed(2)}</b> ±${r.ci.toFixed(2)}<span class="trk"><em style="left:${X(0)}%"></em><i style="left:${X(r.m - r.ci)}%;width:${(X(r.m + r.ci) - X(r.m - r.ci)).toFixed(2)}%"></i></span></span>
+      <span class="out" title="correct ${r.out.correct}, wrong ${r.out.wrong}, late ${r.out.late}"><i style="width:${r.out.correct / r.n * 100}%;background:var(--green)"></i><i style="width:${r.out.wrong / r.n * 100}%;background:var(--act)"></i><i style="width:${r.out.late / r.n * 100}%;background:var(--block)"></i></span>
+      <span>${r.q.toFixed(2)}</span></div>`; }).join("");
+}
+
+newEpisode(true);
+}
+</script>
+</body>
+</html>
