@@ -22,7 +22,7 @@ from waa.env import make_layouts, ROBOT_HOME
 from waa.episode import run_episode
 from waa.policies import MDPPolicy, MyopicVOI, ThresholdIG, MotionOnly, RandomQuestion, AskWhich, Oracle
 from waa.questions import template_set, build_llm_set
-from waa.llm import get_response
+from waa.llm import get_response, generate_live, GROQ_MODELS
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ROOT, "experiments"))
@@ -61,6 +61,64 @@ def taus():
     """Threshold + IG's tau, tuned per condition on training layouts (results/threshold_taus.json)."""
     return {(t["beta"], t["eps"], t["c"]): float(t["tau"])
             for t in json.load(open(os.path.join(RES, "threshold_taus.json")))}
+
+
+LIVE = "LLM, live (Groq)"
+
+
+def groq_key():
+    """GROQ_API_KEY from Streamlit secrets (hosted app) or the environment (local runs)."""
+    try:
+        k = st.secrets.get("GROQ_API_KEY")
+        if k:
+            return k
+    except Exception:
+        pass
+    return os.environ.get("GROQ_API_KEY")
+
+
+def live_panel(lay):
+    """Generate this layout's questions with a live Groq call; returns the QuestionSet to use."""
+    store = st.session_state.setdefault("live", {})
+    key = groq_key()
+    c1, c2 = st.columns([1, 2])
+    model = c1.selectbox("Groq model", GROQ_MODELS, help="Free tier. gpt-oss-20b is faster; 120b labels more carefully.")
+    if not key:
+        c2.warning("No GROQ_API_KEY in this app's secrets yet, so the saved LLM questions are used.")
+    elif c2.button("Generate questions now", type="primary"):
+        with st.spinner(f"Asking {model} for questions about Layout {layouts().index(lay) + 1}…"):
+            try:
+                resp, raw, secs = generate_live(lay, "groq", model, api_key=key)
+                store[lay.seed] = dict(qs=build_llm_set(lay, resp), model=model, secs=secs, error=None)
+            except Exception as e:
+                msg = str(e)
+                if "429" in msg:
+                    msg = "Groq's free rate limit was reached; wait about a minute and try again."
+                store[lay.seed] = dict(qs=None, model=model, secs=None, error=msg)
+    live = store.get(lay.seed)
+    if live and live["error"]:
+        st.error(f"Live call failed: {live['error']} Using the saved LLM questions instead.")
+    if live and live["qs"] is not None:
+        qs = live["qs"]
+        if qs.source == "template fallback":
+            st.warning(f"{live['model']} returned fewer than 4 usable questions, so this layout uses the 8 templates.")
+            return qs
+        n_prop, n_drop = qs.meta.get("n_proposed", len(qs)), len(qs.meta.get("dropped", []))
+        st.success(f"{len(qs)} questions from **{live['model']}** in {live['secs']:.1f} s "
+                   f"({n_prop} proposed, {n_drop} dropped by validation). Labels correct for the real scene: "
+                   f"**{qs.grounding_accuracy:.0%}** of question-object pairs; "
+                   f"{qs.question_accuracy:.0%} of questions fully right.")
+        rows = []
+        for i, t in enumerate(qs.texts):
+            said = [g for g in range(10) if qs.T_robot[i, g]]
+            true = [g for g in range(10) if qs.T_true[i, g]]
+            rows.append({"question": t, "LLM says yes for": ", ".join(map(str, said)),
+                         "actually yes for": ", ".join(map(str, true)), "grounded": "✓" if said == true else "✗"})
+        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+        st.caption("The robot reasons with the LLM's labels; the simulated person answers from the real scene, "
+                   "so a ✗ question can mislead the robot.")
+        return qs
+    return qsets()["LLM questions"][lay.seed]
 
 
 def make_policy(name, beta, eps, c):
@@ -133,7 +191,7 @@ with sim:
     lay = layouts()[li]
     goal = c1.selectbox("Person's goal", range(10), index=3, format_func=lambda g: f"{g}: {desc(lay, g)}")
     pol_name = c2.selectbox("Robot's policy", POLS)
-    qsrc = c2.radio("Question source", list(qsets()), horizontal=True)
+    qsrc = c2.radio("Question source", list(qsets()) + [LIVE], horizontal=True)
     beta = c3.select_slider("Predictability β", BETAS, value=2.0)
     eps = c3.select_slider("Answer error rate ε", EPSS, value=0.1)
     c = c4.select_slider("Interruption cost c", CS, value=1.0)
@@ -145,9 +203,10 @@ with sim:
         start = lay.start_cells[seed % len(lay.start_cells)]
     else:
         start = st.selectbox("Start cell (row, column)", free, index=len(free) - 1)
+    qset = live_panel(lay) if qsrc == LIVE else qsets()[qsrc][lay.seed]
     if st.button("Run episode", type="primary"):
         res = run_episode(make_policy(pol_name, beta, eps, c), lay, goal, tuple(start), beta=beta, eps=eps, c=c,
-                          seed=int(seed), trace=True, qset=qsets()[qsrc][lay.seed])
+                          seed=int(seed), trace=True, qset=qset)
         st.session_state.ep = dict(res=res, li=li, goal=goal)
     if "ep" in st.session_state:
         E = st.session_state.ep; res, lay_e = E["res"], layouts()[E["li"]]
